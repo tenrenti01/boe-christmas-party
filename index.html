@@ -384,7 +384,7 @@ function confetti(){
 
 /* ---------- faces ---------- */
 const HAT = '<svg class="hat" viewBox="0 0 120 84" aria-hidden="true"><g fill="#FFFDF7" stroke="#FFFDF7" stroke-width="7" stroke-linejoin="round"><path d="M17 62C20 34 40 8 66 8c24 0 37 18 41 42-9-9-17-12-24-11 5 8 7 15 7 23z"/></g><path d="M17 62C20 34 40 8 66 8c24 0 37 18 41 42-9-9-17-12-24-11 5 8 7 15 7 23z" fill="#C91C35"/><path d="M66 8c24 0 37 18 41 42-9-9-17-12-24-11C80 28 74 17 60 9c2-.7 4-1 6-1z" fill="#A11226"/><path d="M34 40c5-12 13-20 24-24" fill="none" stroke="#E85A6D" stroke-width="3.500" stroke-linecap="round"/><rect x="8" y="56" width="90" height="21" rx="10.500" fill="#FFFDF7"/><path d="M18 68c8 3 14 3 21 0s14-3 21 0 14 3 22 0" fill="none" stroke="#DDD8C8" stroke-width="2.500" stroke-linecap="round"/><circle cx="107" cy="54" r="11.500" fill="#FFFDF7"/><path d="M101 58c3 4 8 5 12 2" fill="none" stroke="#DDD8C8" stroke-width="2.500" stroke-linecap="round"/></svg>';
-const initials = n => { const c = n.includes(',') ? n.split(',') : [n.split(' ').slice(-1)[0], n]; const f = (c[1] || c[0]).trim(); return ((f[0] || '') + (c[0].trim()[0] || '')).toUpperCase(); };
+const initials = n => { if (/, SG$/.test(n)) return n.slice(0, 2).toUpperCase(); const c = n.includes(',') ? n.split(',') : [n.split(' ').slice(-1)[0], n]; const f = (c[1] || c[0]).trim(); return ((f[0] || '') + (c[0].trim()[0] || '')).toUpperCase(); };
 const FACES = {}; // name -> { s: small photo, l: large photo }
 const pic = u => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u || '') ? u : '';
 function face(name, size, src){
@@ -425,6 +425,7 @@ function shut(id){ $(id).classList.remove('show'); }
 const plain = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const cap = s => s.toLowerCase().replace(/(^|[\s\-'.])([a-zà-ɏ])/g, (m, a, b) => a + b.toUpperCase());
 function firstName(n){
+  if (/, SG$/.test(n)) return cap(n.slice(0, -4)); // guards listed by surname only
   const p = n.includes(',') ? n.split(',').slice(1).join(' ') : n.split(' ').slice(0, -1).join(' ') || n;
   return cap(p.split(/\s+/).filter(w => w && !/^([A-Z]\.?|jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).join(' ') || n);
 }
