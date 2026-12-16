@@ -190,6 +190,22 @@ select.in{appearance:none;-webkit-appearance:none;padding-right:46px;background:
 </style>
 </head>
 <body>
+<!-- The gift opening: one of five styles, picked at random each visit. It can never block check-in: any error simply shows the page. -->
+<script src="intro.js"></script>
+<script>
+(function(){
+  try {
+    var q = new URLSearchParams(location.search), ask = q.get('intro');
+    if (q.get('screen') || ask === '0' || !window.GiftIntro) return;
+    GiftIntro.sound('tis-the-season.mp3');
+    var last = 0, n; try { last = +localStorage.getItem('boe-xmas-gift') || 0; } catch (e) {}
+    do { n = 1 + Math.floor(Math.random() * 5); } while (n === last);          /* never the same one twice in a row */
+    if (GiftIntro.styles[ask]) n = +ask;                                        /* ?intro=3 shows a chosen one */
+    try { localStorage.setItem('boe-xmas-gift', n); } catch (e) {}
+    GiftIntro.mount({ style: n });
+  } catch (e) { var g = document.querySelector('.gi'); if (g && g.parentNode) g.parentNode.removeChild(g); }
+})();
+</script>
 <div class="sky" aria-hidden="true"><svg viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">
   <path class="ln" d="M-40 620C220 480 380 760 640 610S1040 420 1260 560"/>
   <path class="ln" d="M-40 700C260 820 420 560 700 700S1080 840 1260 690"/>

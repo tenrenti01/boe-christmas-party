@@ -116,7 +116,7 @@ const CSS = `
 .gi.is-fl3 .gi-flash{opacity:.9;transform:scale(1.5);transition:transform .45s ease-out,opacity .15s}
 .gi.is-fl .gi-flash{opacity:1;transform:scale(4.4);transition:transform 1s cubic-bezier(.5,0,.8,.5),opacity .45s}
 
-.gi-snd{position:fixed;top:12px;right:12px;z-index:58;width:46px;height:46px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:linear-gradient(150deg,#D5273F,#8A0D1E);box-shadow:0 0 0 2px rgba(255,249,236,.92),0 6px 16px rgba(3,20,14,.45);-webkit-tap-highlight-color:transparent;transition:transform .25s cubic-bezier(.22,.8,.24,1)}
+.gi-snd{position:fixed;top:12px;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:12;width:46px;height:46px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:linear-gradient(150deg,#D5273F,#8A0D1E);box-shadow:0 0 0 2px rgba(255,249,236,.92),0 6px 16px rgba(3,20,14,.45);-webkit-tap-highlight-color:transparent;transition:transform .25s cubic-bezier(.22,.8,.24,1)}
 .gi-snd:active{transform:scale(.94)}
 .gi-snd svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .gi-snd .gi-spk{fill:#fff}.gi-snd .gi-wv{display:none}.gi-snd.on .gi-wv{display:inline}.gi-snd.on .gi-mx{display:none}
@@ -150,7 +150,7 @@ function music(on){ if (!audio) return; if (on) { const p = audio.play(); if (p 
 function sound(src){
   if (audio) return audio;
   css();
-  audio = new Audio(); audio.preload = 'metadata'; audio.loop = true; audio.volume = .6; audio.src = src;
+  audio = new Audio(); audio.preload = 'auto'; audio.loop = true; audio.volume = .6; audio.src = src;
   btn = document.createElement('button'); btn.type = 'button'; btn.className = 'gi-snd';
   btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="gi-spk" d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path class="gi-wv" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="gi-mx" d="m16 9.5 5 5m0-5-5 5"/></svg>';
   btn.onclick = () => music(audio.paused);
@@ -173,13 +173,13 @@ function mount(o){
   o = o || {}; css(); sprites();
   const calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
   const style = STYLES[o.style] ? +o.style : 1;
-  const el = document.createElement('div'); el.className = 'gi'; el.innerHTML = TPL;
+  const el = document.createElement('div'); el.className = 'gi'; el.setAttribute('data-style', style); el.innerHTML = TPL;
   if (o.pad) el.style.setProperty('--pad', o.pad + 'px');
   document.body.appendChild(el);
   const q = s => el.querySelector(s), cv = q('.gi-cv'), x = cv.getContext('2d'), gift = q('.gi-gift'), st = q('.gi-st'), top = q('.gi-top');
   const RAD = Math.PI / 180, TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
   let W = 0, H = 0, D = 1, S = 150, cx = 0, cy = 0, raf = 0, dead = false, opened = false, ending = false, last = 0, time = 0;
-  let ang = 35, vel = 34, mode = 'spin', a0 = 0, a1 = 0, t0 = 0, wind = 1, windT = 1, orb = 1, orbT = 1;
+  let ang = 35, vel = 34, mode = 'spin', a0 = 0, a1 = 0, t0 = 0, wind = 1, windT = 1, orb = 1, orbT = 1, tick = 0;
   const P = [], E = [], timers = [];
 
   const M = () => { const r = st.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width || 150]; };
@@ -219,10 +219,11 @@ function mount(o){
     else if (k === 7) { p.v *= 1 + 2.4 * dt; p.rad += p.v * dt; u = p.t / p.life; c = Math.cos(p.ph); s = Math.sin(p.ph); const r1 = p.rad + p.len * (1 + p.rad / 160); x.globalAlpha = Math.min(1, p.t / .15) * (1 - u) * .8; x.strokeStyle = p.col; x.lineWidth = p.w * D; x.beginPath(); x.moveTo((p.cx + c * p.rad) * D, (p.cy + s * p.rad) * D); x.lineTo((p.cx + c * r1) * D, (p.cy + s * r1) * D); x.stroke(); }
   }
   function pose(){ gift.style.transform = 'rotateY(' + ang.toFixed(2) + 'deg)'; for (let k = 0; k < 4; k++) gift.style.setProperty('--d' + (k + 1), ((.5 - .5 * Math.cos((ang + k * 90 + 35) * RAD)) * .62).toFixed(3)); }
-  function frame(now){
-    if (dead) return;
-    raf = requestAnimationFrame(frame);
+  /* a drawing error must never trap anyone on this screen: the sparkles are dropped and the opening still ends on time */
+  function frame(now){ if (dead) return; raf = requestAnimationFrame(frame); try { step(now); } catch (e) { P.length = 0; E.length = 0; } }
+  function step(now){
     const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now; time += dt;
+    if (++tick % 40 === 0) { const c = M(); cx = c[0]; cy = c[1]; S = c[2]; }   /* fonts may have moved things */
     wind += (windT - wind) * Math.min(1, dt * 2.5); orb += (orbT - orb) * Math.min(1, dt * 3);
     if (mode === 'spin') ang += vel * dt;
     else if (mode === 'settle') { const u = Math.min(1, (time - t0) / .5); ang = a0 + (a1 - a0) * (1 - Math.pow(1 - u, 3)); if (u >= 1) { pose(); mode = 'hold'; } }
