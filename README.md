@@ -10,6 +10,7 @@ The check-in page for the Bureau of Equipment Christmas Party on Dec 17, 2026. G
 |---|---|
 | `index.html` | Check-in page for phones, and the welcome screen for the projector |
 | `Code.gs` | Google Apps Script that saves check-ins to the sheet |
+| `stage.html` | Host screen for the stage. It opens only with the private link in the Settings tab of the sheet |
 | `berkshire-swash.woff2`, `nunito-sans.woff2` | Fonts |
 | `qrcode.min.js` | Draws the QR on the welcome screen |
 | `dpwh-logo.png` | DPWH logo shown at the centre of the lantern |

@@ -10,13 +10,21 @@
  *  - Blocked tries are written to "Flags": who owns the phone, and whose name they tried.
  *  - To undo a check-in, delete that person's row in "Attendance". The name and the phone are free again.
  *
+ * Raffle (run setupRaffle once to add it)
+ *  - The raffle screen needs the "Raffle key" from Settings. Without it nothing can be read or drawn.
+ *  - Each person can win once. Winners are written to "Winners" the moment they are drawn.
+ *  - "Not present" rows are not winners, but they stay out of later draws.
+ *  - To put someone back in the draw, delete their row in "Winners".
+ *
  * Nothing private is kept in this file. The private link and masterlist ID live in the "Settings" tab.
  */
 const TZ = 'Asia/Manila';
-const TAB = { SUMMARY: 'Summary', LOG: 'Attendance', FLAGS: 'Flags', LIST: 'Guest List', SET: 'Settings', PICS: 'Photos' };
+const TAB = { SUMMARY: 'Summary', LOG: 'Attendance', FLAGS: 'Flags', LIST: 'Guest List', SET: 'Settings', PICS: 'Photos', WIN: 'Winners' };
 const LOG_HEAD = ['Guest No.', 'Timestamp', 'Time', 'Full Name', 'Office / Agency', 'Group', 'Entry', 'Phone', 'Device ID'];
 const FLAG_HEAD = ['Timestamp', 'Time', 'What happened', 'Logged by (phone owner)', 'Logged for (name tried)', 'Tries', 'Result', 'Phone', 'Device ID', 'Details'];
 const LIST_HEAD = ['Full Name', 'Office / Agency', 'Group'];
+const WIN_HEAD = ['No.', 'Timestamp', 'Time', 'Full Name', 'Office / Agency', 'Group', 'Prize', 'Result', 'Guest No.', 'Draw ID'];
+const WON = 'Won', ABSENT = 'Not present';
 const BOE_DIVISIONS = ['Office of the Director', 'Equipment Planning Division', 'Equipment Operation and Maintenance Division', 'Floating Equipment Division'];
 const CREWS = ['LQ Janitorial', 'Security Services']; // counted on their own in the Summary
 const UNKNOWN = 'Unknown phone (not checked in yet)';
@@ -34,6 +42,8 @@ function onOpen() {
     .addItem('Automatic (event day only)', 'autoOpen')
     .addSeparator()
     .addItem('Refresh BOE names and photos', 'refreshBoeNames')
+    .addSeparator()
+    .addItem('Raffle: start over (clear all winners)', 'clearWinners')
     .addToUi();
 }
 function openNow() { setSetting_('Check-in status', 'OPEN'); }
@@ -120,7 +130,10 @@ function settingsTab_(ss) {
     ['Page address', '', 'The check-in link to share or print. Update this after the custom domain is connected.'],
     ['Welcome screen key', random_(12), 'Keep private. It unlocks the welcome screen.'],
     ['Welcome screen link', '', 'Open this on the projector or the registration laptop.'],
-    ['BOE masterlist ID', '', 'The Google Sheet that holds the BOE employee Directory.']
+    ['BOE masterlist ID', '', 'The Google Sheet that holds the BOE employee Directory.'],
+    ['Raffle key', random_(12), 'Keep private. It unlocks the raffle screen.'],
+    ['Raffle link', '', 'Open this on the projector laptop when it is time to draw.'],
+    ['Raffle pool', 'CHECKED IN', 'CHECKED IN: only people who checked in can win. GUEST LIST: everyone on the Guest List can win, even without checking in.']
   ];
   const have = settings_(true);
   rows.forEach((r, i) => { if (have[r[0]]) r[1] = have[r[0]]; });
@@ -132,6 +145,10 @@ function settingsTab_(ss) {
     .setFormula('=IF(' + page + '="","",' + page + '&"?screen="&B' + at('Welcome screen key') + ')');
   sh.getRange(at('Check-in status'), 2).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(['AUTO', 'OPEN', 'CLOSED'], false).setAllowInvalid(false).build());
+  sh.getRange(at('Raffle link'), 2).setNumberFormat('General')
+    .setFormula('=IF(' + page + '="","",' + page + '&IF(RIGHT(' + page + ',1)="/","","/")&"stage.html#k="&B' + at('Raffle key') + ')');
+  sh.getRange(at('Raffle pool'), 2).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(['CHECKED IN', 'GUEST LIST'], false).setAllowInvalid(false).build());
   sh.getRange(2, 1, rows.length, 1).setFontWeight('bold');
   sh.getRange(2, 3, rows.length, 1).setFontColor('#5C6B63');
   CacheService.getScriptCache().remove('settings');
@@ -228,7 +245,10 @@ function doPost(e) {
     if (d.action === 'checkin') return json_(checkIn_(d));
     if (d.action === 'screen') return json_(screen_(d));
     if (d.action === 'faces') return json_(faces_(d));
-    if (d.action === 'album') return album_();
+    if (d.action === 'album') return album_(d);
+    if (d.action === 'raffle') return json_(raffle_(d));
+    if (d.action === 'draw') return json_(draw_(d));
+    if (d.action === 'absent') return json_(absent_(d));
     return json_({ ok: false, message: 'Unknown request.' });
   } catch (err) {
     console.error(err);
@@ -331,13 +351,14 @@ function screen_(d) {
 /** Photos for up to 6 names at a time. Small ones for the name list, large ones once a name is picked. */
 function faces_(d) {
   const s = settings_();
-  if (gate_(s) !== 'open' && d.key !== s['Welcome screen key']) return { ok: false };
+  if (gate_(s) !== 'open' && d.key !== s['Welcome screen key'] && !host_(d, s)) return { ok: false };
   const names = (Array.isArray(d.names) ? d.names : []).slice(0, 6).map(clean_);
   return { ok: true, faces: photos_(names, d.large ? 1 : 0) };
 }
 /** Every small photo in one go, loaded while the page opens. Kept in the cache in pieces, since one cache item holds 100 KB. */
-function album_() {
-  if (gate_(settings_()) !== 'open') return json_({ ok: false });
+function album_(d) {
+  const s = settings_();
+  if (gate_(s) !== 'open' && !host_(d || {}, s)) return json_({ ok: false });
   const cache = CacheService.getScriptCache(), n = Number(cache.get('A:n')) || 0;
   if (n) {
     const keys = Array.from({ length: n }, (_, i) => 'A:' + i), hit = cache.getAll(keys);
@@ -374,6 +395,134 @@ function photos_(names, large) {
     if (v.length < 90000) cache.put(key(n), v, 21600);
   });
   return out;
+}
+
+/* ------------------------------ Raffle ------------------------------ */
+
+/** Run once from the editor (or again any time): adds the "Winners" tab and the raffle settings. Nothing is erased. */
+function setupRaffle() {
+  const ss = book_();
+  winTab_(ss);
+  settingsTab_(ss);
+}
+function winTab_(ss) {
+  const sh = tab_(ss, TAB.WIN);
+  head_(sh, WIN_HEAD, RUBY, [60, 150, 90, 290, 300, 130, 260, 110, 85, 170]);
+  sh.getRange('B2:B').setNumberFormat('yyyy-mm-dd hh:mm:ss');
+  sh.getRange('H2:H').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList([WON, ABSENT], true).setAllowInvalid(true).build());
+  sh.getRange('L1').setValue('To put someone back in the draw, delete their row. "Not present" rows are not winners, but they stay out of later draws.')
+    .setFontColor('#5C6B63').setFontStyle('italic');
+  sh.setTabColor(GOLD);
+  return sh;
+}
+
+function clearWinners() {
+  const ui = SpreadsheetApp.getUi(), sh = book_().getSheetByName(TAB.WIN);
+  if (!sh || sh.getLastRow() < 2) { ui.alert('There are no winners to clear.'); return; }
+  const n = sh.getLastRow() - 1;
+  if (ui.alert('Start the raffle over?', 'This clears all ' + n + ' rows in "Winners". Everyone can win again. This cannot be undone.', ui.ButtonSet.OK_CANCEL) !== ui.Button.OK) return;
+  sh.getRange(2, 1, n, WIN_HEAD.length).clearContent();
+}
+
+/** Only the raffle screen, opened with the private key, may read the pool or draw. */
+function host_(d, s) { return !!(d && d.key) && !!s['Raffle key'] && String(d.key) === s['Raffle key']; }
+
+function winRows_() {
+  const sh = book_().getSheetByName(TAB.WIN);
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, WIN_HEAD.length).getDisplayValues()
+    .map((r, i) => ({ row: i + 2, no: Number(r[0]) || 0, time: r[2], name: r[3], office: r[4], group: r[5], prize: r[6], result: r[7], guest: r[8], draw: r[9] }))
+    .filter(r => r.name);
+}
+
+/** Everyone who can still win: checked-in guests (or the whole Guest List), minus anyone already drawn. */
+function pool_(s, taken, everyone) {
+  const pic = {}, list = guestList_();
+  list.forEach(g => { pic[norm_(g.name)] = g.pic; });
+  const people = logRows_().map(r => ({ name: r.name, office: r.office, group: r.group || groupOf_(r.office), no: r.no }));
+  if (everyone || /LIST/i.test(s['Raffle pool'] || '')) {
+    const here = {}, typed = people.filter(p => pic[norm_(p.name)] === undefined); // typed = checked in under a name that is not on the list
+    people.forEach(p => { here[norm_(p.name)] = 1; });
+    list.forEach(g => { if (!here[norm_(g.name)] && !typed.some(p => samePerson_(p.name, g.name))) people.push({ name: g.name, office: g.office, group: g.group, no: 0 }); });
+  }
+  const out = {};
+  (taken || []).forEach(n => { out[norm_(n)] = 1; });
+  return people.filter(p => !out[norm_(p.name)]).map(p => { p.pic = pic[norm_(p.name)] ? 1 : 0; return p; });
+}
+function winner_(w, pic) { return [w.no, w.name, w.office, w.group, w.prize, w.time, pic[norm_(w.name)] ? 1 : 0, w.guest || '']; }
+
+/** What the raffle screen shows when it opens: who is still in the draw, and the winners so far. */
+function raffle_(d) {
+  const s = settings_();
+  if (!host_(d, s)) return { ok: false, denied: true };
+  const wins = winRows_(), pic = {};
+  guestList_().forEach(g => { pic[norm_(g.name)] = g.pic; });
+  const person = p => [p.name, p.office, p.group, p.pic, p.no];
+  const out = { ok: true, title: s['Event title'], date: s['Event date'], source: /LIST/i.test(s['Raffle pool'] || '') ? 'list' : 'in',
+    pool: pool_(s, wins.map(w => w.name)).map(person),
+    winners: wins.filter(w => w.result !== ABSENT).map(w => winner_(w, pic)),
+    absent: wins.filter(w => w.result === ABSENT).length, here: logRows_().length };
+  if (d.rehearse) out.everyone = pool_(s, [], true).map(person);
+  return out;
+}
+
+/**
+ * Draws 1 to 10 winners and saves them at once. One person can win only once.
+ * A rehearsal draws from everyone on the Guest List and saves nothing.
+ */
+function draw_(d) {
+  const s = settings_();
+  if (!host_(d, s)) return { ok: false, denied: true };
+  const n = Math.max(1, Math.min(10, Math.floor(Number(d.n)) || 1));
+  const prize = clean_(d.prize).slice(0, 80), id = device_(d.id) || 'D' + Date.now();
+  const only = Array.isArray(d.groups) && d.groups.length ? d.groups.map(clean_) : null;
+  const choose = pool => {
+    const from = only ? pool.filter(p => only.indexOf(p.group) >= 0) : pool.slice(), picks = [];
+    while (picks.length < n && from.length) picks.push(from.splice(Math.floor(Math.random() * from.length), 1)[0]);
+    return picks;
+  };
+  const time = Utilities.formatDate(new Date(), TZ, 'h:mm a');
+
+  if (d.rehearse) {
+    const skip = (Array.isArray(d.skip) ? d.skip : []).slice(0, 600).map(clean_);
+    const pool = pool_(s, skip, true), picks = choose(pool);
+    if (!picks.length) return { ok: false, empty: true, message: 'No one is left in the draw.' };
+    return { ok: true, rehearse: true, left: pool.length - picks.length,
+      winners: picks.map((p, i) => [skip.length + i + 1, p.name, p.office, p.group, prize, time, p.pic, p.no || '']) };
+  }
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return { ok: false, busy: true, message: 'The sheet is busy. Trying again.' };
+  try {
+    const wins = winRows_(), pic = {};
+    guestList_().forEach(g => { pic[norm_(g.name)] = g.pic; });
+    const pool = pool_(s, wins.map(w => w.name));
+    const same = wins.filter(w => w.draw === id); // the same request arriving twice must not draw twice
+    if (same.length) return { ok: true, again: true, left: pool.length, winners: same.map(w => winner_(w, pic)) };
+    const picks = choose(pool);
+    if (!picks.length) return { ok: false, empty: true, message: 'No one is left in the draw.' };
+    const sh = book_().getSheetByName(TAB.WIN) || winTab_(book_()), now = new Date();
+    let no = wins.reduce((m, w) => Math.max(m, w.no), 0);
+    const saved = picks.map(p => { sh.appendRow([++no, now, "'" + time, p.name, p.office, p.group, prize, WON, p.no || '', id]); return [no, p.name, p.office, p.group, prize, time, p.pic, p.no || '']; });
+    SpreadsheetApp.flush();
+    return { ok: true, left: pool.length - picks.length, winners: saved };
+  } finally { lock.releaseLock(); }
+}
+
+/** The winner did not come up: mark them "Not present". They are no longer a winner and are not drawn again. */
+function absent_(d) {
+  const s = settings_();
+  if (!host_(d, s)) return { ok: false, denied: true };
+  const name = clean_(d.name);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return { ok: false, busy: true, message: 'The sheet is busy. Trying again.' };
+  try {
+    const w = winRows_().filter(r => r.result !== ABSENT && norm_(r.name) === norm_(name)).pop();
+    if (!w) return { ok: false, message: 'That name is not on the winners list.' };
+    book_().getSheetByName(TAB.WIN).getRange(w.row, 8).setValue(ABSENT);
+    SpreadsheetApp.flush();
+    return { ok: true, name: w.name, prize: w.prize };
+  } finally { lock.releaseLock(); }
 }
 
 /* ------------------------------ Sheet helpers ------------------------------ */
