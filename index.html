@@ -391,9 +391,21 @@ function face(name, size, src){
   const f = FACES[name] || {}; paint(s, pic(src) || f.l || f.s); return s;
 }
 function paint(el, src){
-  const p = el.querySelector('.ph');
-  if (!src) { p.textContent = initials(el.dataset.n); return; }
-  const im = new Image(); im.alt = ''; im.onload = () => { p.textContent = ''; p.appendChild(im); }; if (!p.firstChild) p.textContent = initials(el.dataset.n); im.src = src;
+  const p = el.querySelector('.ph'), old = p.querySelector('img');
+  if (!src) { if (!old) p.textContent = initials(el.dataset.n); return; }
+  const im = new Image(); im.alt = '';
+  if (old) { im.onload = () => { old.src = src; }; im.src = src; return; }            // sharper copy replaces the small one quietly
+  if (!p.firstChild) { im.style.animation = 'none'; im.src = src; p.appendChild(im); return; } // already loaded: show it at once
+  im.onload = () => { p.textContent = ''; p.appendChild(im); }; im.src = src;
+}
+/* All small photos load together while the page opens */
+let album = null;
+function loadAlbum(){
+  return album = album || call({ action: 'album' }, 3).then(j => {
+    if (!j.ok) { album = null; return; }
+    Object.keys(j.faces || {}).forEach(n => { const u = pic(j.faces[n]); if (u) (FACES[n] = FACES[n] || {}).s = u; });
+    document.querySelectorAll('.face').forEach(e => { const f = FACES[e.dataset.n]; if (f && f.s && !e.querySelector('img')) paint(e, f.l || f.s); });
+  }).catch(() => { album = null; });
 }
 async function loadFaces(names, large, key){
   const k = large ? 'l' : 's', need = names.filter(n => !(FACES[n] || {})[k]).slice(0, 6); if (!need.length) return;
@@ -424,6 +436,7 @@ const guestOf = n => ({ name: n[0], office: n[1], pic: n[2], key: plain(n[0]).sp
 
 async function boot(){
   view('wait');
+  if (!store.get('boe-xmas-in')) loadAlbum();
   let j; try { j = await call({ action: 'boot' }); } catch(e) { return view('err'); }
   if (j.title) $('title').textContent = j.title;
   const when = niceDate(j.date); if (when) $('when').textContent = when;
@@ -436,7 +449,8 @@ async function boot(){
 }
 $('again').onclick = $('retry').onclick = boot;
 
-function startForm(){
+async function startForm(){
+  await Promise.race([loadAlbum(), sleep(4000)]);
   const c = $('conf'); if (c) c.remove();
   PICK = null; GUEST = false; divFor = null; $('find').value = ''; hide(); sync();
   $('ownerWarn').hidden = !ME; if (ME) $('ownerName').textContent = end(ME.name);
@@ -547,6 +561,7 @@ $('aOk').onclick = () => { shut('alarm'); if (ME) showPass(false); else startFor
 
 function showPass(fresh){
   $('pFirst').textContent = firstName(ME.name) + '!'; $('pNo').textContent = String(ME.no).padStart(3, '0');
+  store.set('boe-xmas-in', '1');
   put('pFace', face(ME.name, 'big', ME.photo));
   $('pName').textContent = ME.name; $('pOffice').textContent = ME.office; $('pTime').textContent = 'Checked in at ' + ME.time;
   $('notMe').textContent = 'Not ' + firstName(ME.name) + '?';

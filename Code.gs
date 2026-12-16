@@ -205,6 +205,8 @@ function copyPhotos_(ss, from, nameOf) {
   head_(sh, ['Full Name', 'Photo', 'Thumb'], PINE, [300, 120, 120]);
   if (out.length) sh.getRange(2, 1, out.length, 3).setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP).setValues(out);
   sh.hideSheet();
+  const cache = CacheService.getScriptCache();
+  cache.removeAll(['A:n'].concat(out.map(r => 'S:' + norm_(r[0])), out.map(r => 'L:' + norm_(r[0]))));
 }
 
 function groupOf_(office) {
@@ -226,6 +228,7 @@ function doPost(e) {
     if (d.action === 'checkin') return json_(checkIn_(d));
     if (d.action === 'screen') return json_(screen_(d));
     if (d.action === 'faces') return json_(faces_(d));
+    if (d.action === 'album') return album_();
     return json_({ ok: false, message: 'Unknown request.' });
   } catch (err) {
     console.error(err);
@@ -331,6 +334,26 @@ function faces_(d) {
   if (gate_(s) !== 'open' && d.key !== s['Welcome screen key']) return { ok: false };
   const names = (Array.isArray(d.names) ? d.names : []).slice(0, 6).map(clean_);
   return { ok: true, faces: photos_(names, d.large ? 1 : 0) };
+}
+/** Every small photo in one go, loaded while the page opens. Kept in the cache in pieces, since one cache item holds 100 KB. */
+function album_() {
+  if (gate_(settings_()) !== 'open') return json_({ ok: false });
+  const cache = CacheService.getScriptCache(), n = Number(cache.get('A:n')) || 0;
+  if (n) {
+    const keys = Array.from({ length: n }, (_, i) => 'A:' + i), hit = cache.getAll(keys);
+    if (keys.every(k => hit[k])) return ContentService.createTextOutput(keys.map(k => hit[k]).join('')).setMimeType(ContentService.MimeType.JSON);
+  }
+  const sh = book_().getSheetByName(TAB.PICS), faces = {};
+  if (sh && sh.getLastRow() > 1) {
+    const rows = sh.getLastRow() - 1, names = sh.getRange(2, 1, rows, 1).getDisplayValues(), small = sh.getRange(2, 3, rows, 1).getDisplayValues();
+    names.forEach((r, i) => { if (r[0] && small[i][0]) faces[r[0]] = small[i][0]; });
+  }
+  const txt = JSON.stringify({ ok: true, faces: faces }), parts = {};
+  let k = 0;
+  for (let i = 0; i < txt.length; i += 90000) parts['A:' + k++] = txt.slice(i, i + 90000);
+  cache.putAll(parts, 21600);
+  cache.put('A:n', String(k), 21600);
+  return ContentService.createTextOutput(txt).setMimeType(ContentService.MimeType.JSON);
 }
 function withPhoto_(me) { me.photo = photos_([me.name], 1)[me.name] || ''; return me; }
 
