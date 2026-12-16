@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BOE Christmas Party 2026 | Check-in</title>
+<meta name="description" content="Check in to the Bureau of Equipment Christmas Party.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0C3A2D">
+<meta property="og:title" content="BOE Christmas Party 2026">
+<meta property="og:description" content="Check in when you arrive at the party.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230C3A2D'/%3E%3Cpath d='M32 9l6.8 14.6 16 2-11.8 11 3.1 15.800L32 44.600 17.900 52.400 21 36.600 9.200 25.600l16-2z' fill='%23F3B93F'/%3E%3C/svg%3E">
+<link rel="preload" href="berkshire-swash.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Berkshire Swash";src:url(berkshire-swash.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Nunito Sans";src:url(nunito-sans.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+:root{
+  --pine:#0C3A2D; --pine-2:#14523F; --pine-3:#082A20; --ruby:#B5152B; --ruby-d:#8A0D1E; --gold:#F3B93F; --gold-d:#8A5A00;
+  --cream:#FFF9EC; --card:#FFFFFF; --ink:#1B2A23; --muted:#5A6A62; --line:#E2DAC6; --mint:#BFD9CD;
+  --r:22px; --sh:0 2px 4px rgba(3,20,14,.18),0 18px 44px rgba(3,20,14,.34); --sh-s:0 1px 2px rgba(3,20,14,.10),0 6px 16px rgba(3,20,14,.12);
+  --ease:cubic-bezier(.22,.8,.24,1);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--pine);color:var(--ink);font:400 16px/1.5 "Nunito Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+h1,h2,p{margin:0}
+
+/* ---------- backdrop ---------- */
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(90vmax 70vmax at 50% 12%,#1B6A52 0,var(--pine) 48%,var(--pine-3) 100%)}
+.sky svg{position:absolute;inset:0;width:100%;height:100%}
+.sky .ln{fill:none;stroke:var(--gold);stroke-width:1.2;opacity:.2;stroke-dasharray:240 60;animation:flow 46s linear infinite}
+.sky .ln:nth-child(2){opacity:.13;animation-duration:64s;animation-direction:reverse}
+.sky .ln:nth-child(3){opacity:.1;animation-duration:80s}
+@keyframes flow{to{stroke-dashoffset:-1200}}
+.garland{position:absolute;top:0;left:0;right:0;height:92px;z-index:1;pointer-events:none}
+.garland svg{display:block;width:100%;height:100%;overflow:visible}
+.garland .wire{fill:none;stroke:#06231A;stroke-width:2.4}
+.bulb{transform-box:fill-box;transform-origin:50% 0;animation:swing 5.5s ease-in-out infinite alternate}
+.bulb .lit{animation:twinkle 3.2s ease-in-out infinite}
+@keyframes swing{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.5}}
+
+/* ---------- layout ---------- */
+.wrap{position:relative;z-index:2;max-width:1080px;margin:0 auto;padding:78px 20px calc(36px + env(safe-area-inset-bottom));display:grid;gap:22px;justify-items:center}
+.hero{text-align:center;color:var(--cream);animation:rise .9s var(--ease) both}
+.parol{width:188px;height:auto;overflow:visible;transition:width .8s var(--ease);display:block;margin:0 auto 8px;transform-origin:50% 0;animation:sway 7s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
+.parol .b{animation:chase 2.4s linear infinite}
+@keyframes chase{0%,100%{opacity:.35}18%{opacity:1}50%{opacity:.35}}
+.parol .glow{animation:breathe 5s ease-in-out infinite alternate}
+@keyframes breathe{from{opacity:.45}to{opacity:.85}}
+.hero .org{font-weight:700;font-size:15px;color:var(--mint)}
+.hero h1{font:400 clamp(40px,11vw,66px)/1.02 "Berkshire Swash",Georgia,serif;margin:4px 0 8px;text-wrap:balance}
+.hero .when{font-weight:600;font-size:17px;color:var(--cream)}
+.stage{width:100%;max-width:460px;position:relative}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:24px 22px;animation:rise .8s var(--ease) .1s both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.card h2{font-size:22px;line-height:1.25;font-weight:800;text-wrap:balance}
+.card .lead{color:var(--muted);margin-top:4px}
+@media (max-width:899px){
+  .typing .parol{width:112px}
+  .typing .hero h1{font-size:34px}
+  .hero h1{transition:font-size .8s var(--ease)}
+}
+@media (min-width:900px){
+  .wrap{grid-template-columns:1fr 460px;align-items:center;gap:56px;min-height:100vh;padding-top:96px}
+  .parol{width:300px}
+}
+
+/* ---------- form ---------- */
+.field{margin-top:18px;position:relative}
+label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+.in{width:100%;height:54px;padding:0 16px;border:1.5px solid #CFC6AF;border-radius:14px;background:#fff;font-size:17px;transition:border-color .2s,box-shadow .2s}
+.in::placeholder{color:#76827B}
+.in:focus{outline:none;border-color:var(--pine-2);box-shadow:0 0 0 4px rgba(20,82,63,.16)}
+.in.code{height:68px;text-align:center;font-weight:800;font-size:30px;letter-spacing:.34em;text-indent:.34em;text-transform:uppercase}
+.sugg{list-style:none;margin:8px 0 0;padding:6px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh-s);display:grid;gap:2px;animation:rise .35s var(--ease) both}
+.sugg button{display:flex;gap:12px;align-items:center;width:100%;min-height:54px;text-align:left;border:0;background:none;border-radius:12px;padding:8px 10px;transition:background .2s}
+.sugg button:hover,.sugg .on button{background:var(--cream)}
+.sugg b{display:block;font-weight:700;font-size:15.5px;line-height:1.25}
+.sugg small{display:block;color:var(--muted);font-size:13.5px;line-height:1.3}
+.sugg .more{padding:8px 12px;color:var(--muted);font-size:14px}
+.tile{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(150deg,#1D6B53,var(--pine));box-shadow:0 4px 10px rgba(12,58,45,.3)}
+.tile.r{background:linear-gradient(150deg,#D5273F,var(--ruby-d));box-shadow:0 4px 10px rgba(138,13,30,.3)}
+.tile svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.picked{display:flex;gap:14px;align-items:center;margin-top:18px;padding:14px;border-radius:16px;background:var(--cream);border:1px solid var(--line);box-shadow:var(--sh-s);animation:rise .45s var(--ease) both}
+.picked b{display:block;font-size:17px;line-height:1.25;font-weight:800}
+.picked small{color:var(--muted);font-size:14px}
+.picked small{display:block;line-height:1.35}
+.picked .txt{display:block;padding:6px 0 0;min-height:36px;font-size:15px}
+.picked{align-items:flex-start}
+.sheet .picked{margin-top:14px;animation:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:18px;padding:10px 20px;border:0;border-radius:16px;background:linear-gradient(180deg,#C91C35,var(--ruby));color:#fff;font-weight:800;font-size:18px;box-shadow:0 2px 0 var(--ruby-d),0 10px 22px rgba(138,13,30,.32);transition:transform .25s var(--ease),box-shadow .25s,opacity .25s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--ruby-d),0 4px 10px rgba(138,13,30,.3)}
+.btn[disabled]{opacity:.6;pointer-events:none}
+.typing .stage{min-height:78vh}
+@media (min-width:900px){.typing .stage{min-height:0}}
+.btn.alt{background:#fff;color:var(--pine);border:1.5px solid #CFC6AF;box-shadow:var(--sh-s);margin-top:10px}
+.txt{border:0;background:none;color:var(--ruby);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:10px 6px;min-height:44px}
+.note{display:flex;gap:10px;align-items:flex-start;margin-top:16px;color:var(--muted);font-size:14px;line-height:1.45}
+.warn{display:flex;gap:12px;align-items:flex-start;margin-top:16px;padding:14px;border-radius:14px;background:#FFF1D0;border:1px solid #EBCB84;color:#5B3B00;font-size:15px;line-height:1.45}
+.err{margin-top:14px;padding:12px 14px;border-radius:12px;background:#FDECEC;border:1px solid #F0B9BF;color:#7F0E1D;font-weight:600;font-size:15px}
+.spin{width:20px;height:20px;border-radius:50%;border:3px solid rgba(255,255,255,.45);border-top-color:#fff;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.wait{display:grid;justify-items:center;gap:14px;padding:22px 0;color:var(--muted);text-align:center}
+.wait .spin{border-color:#E2DAC6;border-top-color:var(--ruby);width:34px;height:34px}
+
+/* ---------- pass ---------- */
+.pass{padding:0;overflow:hidden;text-align:center}
+.pass .top{background:linear-gradient(180deg,#C91C35,var(--ruby-d));color:#fff;padding:26px 22px 38px;position:relative}
+.pass .top p{font-weight:600;opacity:.95}
+.pass .top h2{font:400 clamp(30px,8.4vw,40px)/1.1 "Berkshire Swash",Georgia,serif;margin-top:4px}
+.pass .top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:16px;background:radial-gradient(circle at 12px 20px,#fff 13px,transparent 13.5px) 0 0/24px 16px repeat-x}
+.pass .in2{padding:18px 22px 24px}
+.pass .no{font-weight:800;font-size:68px;line-height:1;color:var(--pine);font-variant-numeric:tabular-nums;margin:2px 0 10px}
+.pass .lbl{color:var(--muted);font-weight:600;font-size:15px}
+.pass .who{font-weight:800;font-size:19px;line-height:1.25}
+.pass .of{color:var(--muted);margin-top:2px}
+.ok{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:9px 16px;border-radius:99px;background:#E3F3EB;color:#0B5A3F;font-weight:700;font-size:15px}
+.ok svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- dialogs ---------- */
+.veil{position:fixed;inset:0;z-index:20;display:grid;place-items:end center;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:rgba(4,24,17,.72);opacity:0;visibility:hidden;transition:opacity .35s var(--ease),visibility .35s}
+.veil.show{opacity:1;visibility:visible}
+.sheet{width:100%;max-width:460px;max-height:92vh;overflow:auto;background:#fff;border-radius:26px;box-shadow:var(--sh);padding:26px 22px 22px;transform:translateY(40px);transition:transform .5s var(--ease)}
+.veil.show .sheet{transform:none}
+.sheet h2{font-size:23px;line-height:1.25;font-weight:800;margin-top:14px;text-wrap:balance}
+.sheet p{margin-top:8px;color:#3D4C45}
+@media (min-width:700px){.veil{place-items:center}}
+.veil.alarm{background:rgba(110,8,22,.94)}
+.two{margin-top:18px;border:1px solid #F0B9BF;border-radius:16px;background:#FFF6F6;overflow:hidden}
+.two div{padding:12px 16px}
+.two div+div{border-top:1px solid #F0B9BF}
+.two span{display:block;font-size:14px;color:#7A4A50;font-weight:600}
+.two b{font-size:17px;line-height:1.3;font-weight:800}
+.shake{animation:shake .6s var(--ease)}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+
+/* ---------- confetti ---------- */
+#conf{position:fixed;inset:0;z-index:15;width:100%;height:100%;pointer-events:none}
+
+/* ---------- welcome screen (projector) ---------- */
+.screen{position:relative;z-index:2;height:100vh;display:grid;grid-template-columns:1.1fr .9fr;grid-template-rows:minmax(0,1fr) auto;gap:3vh 4vw;align-items:center;padding:92px 5vw 4vh;color:var(--cream)}
+.screen .parol{width:min(22vw,31vh);margin:0}
+.screen h1{font:400 min(6.2vw,12vh)/1 "Berkshire Swash",Georgia,serif;margin:.1em 0 .18em}
+.screen .org{font-weight:700;font-size:clamp(18px,1.7vw,30px);color:var(--mint)}
+.screen .big{font-weight:600;font-size:clamp(20px,1.9vw,34px)}
+.qrcard{background:#fff;color:var(--ink);border-radius:32px;box-shadow:var(--sh);padding:3vh 2.4vw;text-align:center;justify-self:end;min-width:min(34vw,62vh)}
+.qrcard h2{font-size:min(2.4vw,4.6vh);line-height:1.15;font-weight:800}
+#qr{width:min(27vw,39vh);aspect-ratio:1;margin:2vh auto;background:#fff}
+#qr img,#qr canvas{width:100%!important;height:100%!important;display:block;image-rendering:pixelated}
+.qrcard .adr{font-weight:700;font-size:clamp(15px,1.25vw,24px);word-break:break-all}
+.qrcard .cd{margin-top:.5vw;font-size:clamp(16px,1.35vw,25px);color:var(--muted)}
+.qrcard .cd b{color:var(--ruby);font-size:1.7em;letter-spacing:.14em;vertical-align:-.1em}
+.foot{grid-column:1/-1;display:flex;gap:18px;align-items:stretch;min-width:0}
+.count{flex:none;background:var(--ruby);color:#fff;border-radius:24px;box-shadow:var(--sh-s);padding:14px 28px;text-align:center}
+.count b{display:block;font-size:clamp(40px,4.2vw,76px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.count span{font-weight:700;font-size:clamp(14px,1.1vw,20px)}
+.late{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.late div{background:var(--cream);color:var(--ink);border-radius:20px;box-shadow:var(--sh-s);padding:14px 20px;display:flex;flex-direction:column;justify-content:center;min-width:0;animation:rise .7s var(--ease) both}
+.late small{color:var(--ruby);font-weight:700;font-size:clamp(13px,1vw,18px)}
+.late b{font-size:clamp(16px,1.35vw,26px);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.late span{color:var(--muted);font-size:clamp(13px,1vw,18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:900px){.screen{height:auto;min-height:100vh;grid-template-columns:1fr;grid-template-rows:none;text-align:center}.screen h1{font-size:44px}.qrcard{justify-self:center}.qrcard h2{font-size:24px}.screen .parol{margin:0 auto}#qr{width:min(70vw,320px)}.late{display:none}.foot{justify-content:center}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><svg viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">
+  <path class="ln" d="M-40 620C220 480 380 760 640 610S1040 420 1260 560"/>
+  <path class="ln" d="M-40 700C260 820 420 560 700 700S1080 840 1260 690"/>
+  <path class="ln" d="M-40 330C200 210 460 420 720 280S1060 170 1260 300"/>
+</svg></div>
+<div class="garland" id="garland" aria-hidden="true"></div>
+
+<!-- Guest check-in -->
+<div class="wrap" id="guest">
+  <header class="hero">
+    <div data-parol></div>
+    <p class="org">Bureau of Equipment</p>
+    <h1 id="title">Christmas Party 2026</h1>
+    <p class="when" id="when">Thursday, Dec 17, 2026</p>
+  </header>
+
+  <main class="stage" aria-live="polite">
+    <section class="card" id="v-wait"><div class="wait"><div class="spin"></div><p id="waitText">Opening the guest list…</p></div></section>
+
+    <section class="card" id="v-code" hidden>
+      <h2>Enter the party code</h2>
+      <p class="lead">It's on the screen at the registration table. You can also scan the QR there.</p>
+      <form id="codeForm" class="field">
+        <label for="codeIn">Party code</label>
+        <input class="in code" id="codeIn" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <div class="err" id="codeErr" hidden>That code isn't right. Check the screen and try again.</div>
+        <button class="btn" type="submit">Continue</button>
+      </form>
+    </section>
+
+    <section class="card" id="v-closed" hidden><h2 id="closedTitle"></h2><p class="lead" id="closedText"></p><button class="btn alt" id="again">Check again</button></section>
+
+    <section class="card" id="v-form" hidden>
+      <h2>Welcome! Who's checking in?</h2>
+      <div class="warn" id="ownerWarn" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px"><path d="M12 3 2.500 20h19z"/><path d="M12 10v4M12 17.200v.1"/></svg><div>This phone is already checked in as <b id="ownerName"></b> Trying to check in someone else is blocked and recorded with both names.</div></div>
+
+      <form id="form" novalidate>
+        <div id="findBox" class="field">
+          <label for="find">Your name</label>
+          <input class="in" id="find" placeholder="Type your surname or first name" autocomplete="off" autocapitalize="words" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list">
+          <ul class="sugg" id="sugg" role="listbox" hidden></ul>
+        </div>
+        <div id="pickBox" class="picked" hidden>
+          <div class="tile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c1-4 4-6 7.500-6s6.500 2 7.500 6"/></svg></div>
+          <div><b id="pickName"></b><small id="pickOffice"></small><button type="button" class="txt" id="change">Change name</button></div>
+        </div>
+        <div id="guestBox" hidden>
+          <div class="field"><label for="gName">Full name</label><input class="in" id="gName" placeholder="First name, middle initial, surname" autocomplete="name" autocapitalize="words" spellcheck="false" maxlength="80"></div>
+          <div class="field"><label for="gOffice">Office or agency</label><input class="in" id="gOffice" placeholder="Example: DPWH Regional Office III" autocomplete="organization" maxlength="100"></div>
+          <button type="button" class="txt" id="backToList">Back to the name list</button>
+        </div>
+        <div class="err" id="formErr" hidden></div>
+        <button class="btn" id="go" type="submit" hidden>Check in</button>
+      </form>
+      <div class="note">One phone, one person. Your name, office, check-in time and phone type are saved for this event.</div>
+    </section>
+
+    <section class="card pass" id="v-pass" hidden>
+      <div class="top"><p>Merry Christmas,</p><h2 id="pFirst"></h2></div>
+      <div class="in2">
+        <p class="lbl">Guest No.</p><p class="no" id="pNo"></p>
+        <p class="who" id="pName"></p><p class="of" id="pOffice"></p>
+        <div class="ok"><svg viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg><span id="pTime"></span></div>
+        <div><button type="button" class="txt" id="notMe" style="margin-top:10px"></button></div>
+      </div>
+    </section>
+
+    <section class="card" id="v-err" hidden><h2>We couldn't reach the guest list</h2><p class="lead">Check your signal or Wi-Fi, then try again. Nothing has been lost.</p><button class="btn" id="retry">Try again</button></section>
+  </main>
+</div>
+
+<!-- Confirm -->
+<div class="veil" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cTitle"><div class="sheet">
+  <div class="tile"><svg viewBox="0 0 24 24"><rect x="6.500" y="2.500" width="11" height="19" rx="2.500"/><path d="M11 18.500h2"/></svg></div>
+  <h2 id="cTitle"></h2>
+  <div class="picked"><div><b id="cName"></b><small id="cOffice"></small></div></div>
+  <p id="cText"></p>
+  <button class="btn" id="cYes"></button>
+  <button class="btn alt" id="cNo">Go back</button>
+</div></div>
+
+<!-- Is this you? -->
+<div class="veil" id="similar" role="dialog" aria-modal="true" aria-labelledby="sTitle"><div class="sheet">
+  <div class="tile"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg></div>
+  <h2 id="sTitle">Is this you?</h2>
+  <p>A similar name is already on the guest list.</p>
+  <ul class="sugg" id="simList"></ul>
+  <button class="btn alt" id="sNo">No, I'm someone else</button>
+</div></div>
+
+<!-- Blocked -->
+<div class="veil alarm" id="alarm" role="alertdialog" aria-modal="true" aria-labelledby="aTitle"><div class="sheet" id="alarmSheet">
+  <div class="tile r"><svg viewBox="0 0 24 24"><path d="M12 3 2.500 20h19z"/><path d="M12 10v4M12 17.200v.1"/></svg></div>
+  <h2 id="aTitle"></h2>
+  <p id="aText"></p>
+  <div class="two"><div><span id="aL1"></span><b id="aV1"></b></div><div><span id="aL2"></span><b id="aV2"></b></div></div>
+  <button class="btn" id="aOk">I understand</button>
+</div></div>
+
+<!-- Projector view -->
+<div class="screen" id="screen" hidden>
+  <div><div data-parol></div><p class="org">Bureau of Equipment</p><h1 id="sT">Christmas Party 2026</h1><p class="big" id="sD"></p></div>
+  <div class="qrcard"><h2>Scan to check in</h2><div id="qr"></div><p class="adr" id="sA"></p><p class="cd">Party code <b id="sC"></b></p></div>
+  <div class="foot"><div class="count"><b id="sN">0</b><span>guests are here</span></div><div class="late" id="sL"></div></div>
+</div>
+
+<script>
+// Apps Script web app URL (Deploy > Manage deployments > Web app)
+const API = '__API__';
+
+const $ = id => document.getElementById(id);
+const Q = new URLSearchParams(location.search);
+let CODE = (Q.get('k') || '').trim().toUpperCase();
+const SCREEN = Q.get('screen');
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+};
+
+/* One random ID per phone, kept in two places so it survives if one is cleared */
+const DEVICE = (() => {
+  const ck = (document.cookie.match(/(?:^|; )boe-xmas=([A-Za-z0-9-]+)/) || [])[1];
+  const id = store.get('boe-xmas') || ck || (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'p-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12));
+  store.set('boe-xmas', id);
+  document.cookie = 'boe-xmas=' + id + '; max-age=31536000; path=/; SameSite=Lax';
+  return id;
+})();
+let PHONE = (() => {
+  const u = navigator.userAgent;
+  const os = /iPad/.test(u) ? 'iPad' : /iPhone/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : 'Other';
+  const br = /FBAN|FBAV|Messenger/.test(u) ? 'Facebook app' : /SamsungBrowser/.test(u) ? 'Samsung Internet' : /Edg/.test(u) ? 'Edge' : /CriOS|Chrome/.test(u) ? 'Chrome' : /Firefox|FxiOS/.test(u) ? 'Firefox' : /Safari/.test(u) ? 'Safari' : 'Browser';
+  return os + ', ' + br;
+})();
+try { navigator.userAgentData && navigator.userAgentData.getHighEntropyValues(['model']).then(h => { if (h.model) PHONE = h.model + ', ' + PHONE; }).catch(() => {}); } catch(e){}
+
+/* Talk to the sheet. Retries on its own when many people check in at once. */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function call(body, tries = 5){
+  for (let i = 0; i < tries; i++) {
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ device: DEVICE, phone: PHONE, code: CODE }, body)) });
+      const j = await r.json();
+      if (!j.busy) return j;
+    } catch(e) {}
+    if (i < tries - 1) await sleep(700 * Math.pow(1.7, i) + Math.random() * 700);
+  }
+  throw new Error('offline');
+}
+
+/* ---------- drawings ---------- */
+function parolSVG(){
+  const cx = 160, cy = 168, P = (r, a) => [cx + r * Math.sin(a), cy - r * Math.cos(a)], s = p => p.map(n => n.toFixed(1)).join(' ');
+  const t = Math.PI * 2; let o = '';
+  const petals = ['#F3B93F', '#D5273F', '#2AA27A', '#F3B93F', '#D5273F', '#2AA27A', '#F3B93F', '#D5273F', '#2AA27A', '#F3B93F'];
+  for (let i = 0; i < 30; i++) { // capiz ring
+    const a = i * t / 30, b = (i + 1) * t / 30;
+    o += '<path d="M' + s(P(98, a)) + 'L' + s(P(126, a)) + 'L' + s(P(126, b)) + 'L' + s(P(98, b)) + 'Z" fill="' + ['#FFE9B0', '#F7C65B', '#FFF4D6'][i % 3] + '" stroke="#7A4A00" stroke-width="1.2"/>';
+  }
+  o += '<circle cx="160" cy="168" r="97" fill="#0B4836"/>';
+  for (let i = 0; i < 10; i++) { // star facets, light and dark halves
+    const tip = P(i % 2 ? 112 : 112, (i - i % 2) * t / 10), n = P(45, (i % 2 ? i : i - 1) * t / 10);
+    o += '<path d="M' + cx + ' ' + cy + 'L' + s(i % 2 ? n : tip) + 'L' + s(i % 2 ? tip : n) + 'Z" fill="' + (i % 2 ? '#B5152B' : '#E4364F') + '" stroke="#FFE2A0" stroke-width="1.6" stroke-linejoin="round"/>';
+  }
+  for (let i = 0; i < 10; i++) { const a = P(27, i * t / 10), b = P(27, (i + 1) * t / 10); o += '<path d="M' + cx + ' ' + cy + 'L' + s(a) + 'L' + s(b) + 'Z" fill="' + petals[i] + '" stroke="#FFF4D6" stroke-width="1"/>'; }
+  o += '<circle cx="160" cy="168" r="7" fill="#FFF9EC"/>';
+  for (let i = 0; i < 20; i++) { const p = P(134, i * t / 20); o += '<circle class="b" style="animation-delay:' + (-i * .12).toFixed(2) + 's" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="5.200" fill="' + ['#FFD978', '#FF6B7D', '#7CE0B8'][i % 3] + '"/>'; }
+  const tail = (x, k) => { let g = '<g transform="translate(' + x + ' 284)"><path d="M0-6V14" stroke="#F3B93F" stroke-width="3"/><circle cx="0" cy="16" r="8" fill="#F3B93F"/>'; for (let j = -4; j <= 4; j++) g += '<path d="M' + j * 2 + ' 22Q' + (j * 3.4) + ' 46 ' + (j * 4.6 + k) + ' ' + (84 - Math.abs(j) * 3) + '" fill="none" stroke="' + (j % 2 ? '#E4364F' : '#FFE2A0') + '" stroke-width="3" stroke-linecap="round"/>'; return g + '</g>'; };
+  return '<svg class="parol" viewBox="0 0 320 376" role="img" aria-label="A glowing parol, the Filipino Christmas star lantern"><defs><radialGradient id="pg"><stop offset="0" stop-color="#FFD978" stop-opacity=".75"/><stop offset="1" stop-color="#FFD978" stop-opacity="0"/></radialGradient></defs><path d="M160-140V34" stroke="#06231A" stroke-width="3"/><circle class="glow" cx="160" cy="168" r="160" fill="url(#pg)"/>' + tail(102, -4) + tail(218, 4) + o + '</svg>';
+}
+document.querySelectorAll('[data-parol]').forEach(e => e.innerHTML = parolSVG());
+
+function garland(){
+  const w = innerWidth, n = Math.max(2, Math.round(w / 230)), seg = w / n, sag = 34, cols = ['#F3B93F', '#E4364F', '#3CC795', '#FFF1CF'];
+  let d = 'M0 8', b = '', k = 0;
+  for (let i = 0; i < n; i++) {
+    const x0 = i * seg; d += 'Q' + (x0 + seg / 2) + ' ' + (8 + sag * 2) + ' ' + (x0 + seg) + ' 8';
+    for (let j = 1; j <= 5; j++) {
+      const t = j / 6, x = x0 + seg * t, y = 8 + 4 * sag * t * (1 - t), c = cols[k % 4];
+      b += '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"><g class="bulb" style="animation-delay:' + (-k * .7) + 's"><rect x="-3.500" y="-1" width="7" height="7" rx="1.500" fill="#06231A"/><path class="lit" style="animation-delay:' + (-k * .43).toFixed(2) + 's" d="M0 5c6 5 6.500 11 0 18-6.500-7-6-13 0-18z" fill="' + c + '"/></g></g>'; k++;
+    }
+  }
+  $('garland').innerHTML = '<svg><path class="wire" d="' + d + '"/>' + b + '</svg>';
+}
+garland(); let gw = innerWidth; addEventListener('resize', () => { if (innerWidth !== gw) { gw = innerWidth; garland(); } });
+
+function confetti(){
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const c = document.createElement('canvas'); c.id = 'conf'; document.body.appendChild(c);
+  const D = Math.min(2, devicePixelRatio || 1), W = c.width = innerWidth * D, H = c.height = innerHeight * D, x = c.getContext('2d');
+  const cols = ['#F3B93F', '#E4364F', '#3CC795', '#FFF1CF'];
+  const ps = Array.from({ length: 110 }, () => ({ x: W * Math.random(), y: -H * .5 * Math.random(), r: (4 + Math.random() * 6) * D, v: (1.6 + Math.random() * 2.4) * D, s: Math.random() * 6, k: .02 + Math.random() * .05, c: cols[Math.random() * 4 | 0] }));
+  const t0 = performance.now();
+  (function f(now){
+    const age = (now - t0) / 1000; x.clearRect(0, 0, W, H); x.globalAlpha = Math.max(0, Math.min(1, 5 - age));
+    ps.forEach(p => { p.y += p.v; p.s += p.k; x.save(); x.translate(p.x + Math.sin(p.s) * 18 * D, p.y); x.rotate(p.s); x.scale(1, .35 + .65 * Math.abs(Math.cos(p.s * 1.6))); x.fillStyle = p.c; x.fillRect(-p.r, -p.r * .6, p.r * 2, p.r * 1.2); x.restore(); });
+    if (age < 5) requestAnimationFrame(f); else c.remove();
+  })(t0);
+}
+
+/* ---------- helpers ---------- */
+const VIEWS = ['wait', 'code', 'closed', 'form', 'pass', 'err'];
+function view(v){ VIEWS.forEach(n => $('v-' + n).hidden = n !== v); $('guest').classList.toggle('typing', v === 'form'); }
+function open(id){ $(id).classList.add('show'); const b = $(id).querySelector('.btn'); setTimeout(() => b && b.focus({ preventScroll: true }), 60); }
+function shut(id){ $(id).classList.remove('show'); }
+const plain = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const cap = s => s.toLowerCase().replace(/(^|[\s\-'.])([a-zà-ɏ])/g, (m, a, b) => a + b.toUpperCase());
+function firstName(n){
+  const p = n.includes(',') ? n.split(',').slice(1).join(' ') : n.split(' ').slice(0, -1).join(' ') || n;
+  return cap(p.split(/\s+/).filter(w => w && !/^([A-Z]\.?|jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).join(' ') || n);
+}
+const end = n => n.replace(/\.$/, '') + '.';
+function niceDate(d){ const x = new Date(d + 'T12:00:00+08:00'); return isNaN(x) ? '' : x.toLocaleDateString('en-US', { timeZone: 'Asia/Manila', weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' }); }
+
+/* ---------- guest flow ---------- */
+let NAMES = [], ME = null, PICK = null, GUEST = false, hits = [], at = -1;
+
+async function boot(){
+  view('wait');
+  let j; try { j = await call({ action: 'boot' }); } catch(e) { return view('err'); }
+  if (j.title) $('title').textContent = j.title;
+  const when = niceDate(j.date); if (when) $('when').textContent = when;
+  NAMES = (j.names || []).map(n => ({ name: n[0], office: n[1], key: plain(n[0]).split(' ') }));
+  ME = j.me;
+  if (ME) return showPass(false);
+  if (j.state === 'code') { $('codeErr').hidden = !CODE; view('code'); if (!CODE) return; $('codeIn').value = ''; return; }
+  if (j.state === 'early') { $('closedTitle').textContent = 'Check-in opens on ' + when; $('closedText').textContent = 'Come back to this page when you arrive at the party.'; return view('closed'); }
+  if (j.state !== 'open') { $('closedTitle').textContent = 'Check-in is closed'; $('closedText').textContent = 'If you just arrived, please see the registration table.'; return view('closed'); }
+  startForm();
+}
+$('again').onclick = $('retry').onclick = boot;
+$('codeForm').onsubmit = e => { e.preventDefault(); const c = $('codeIn').value.trim().toUpperCase(); if (c.length < 4) { $('codeErr').hidden = false; return; } CODE = c; try { history.replaceState(null, '', '?k=' + encodeURIComponent(c)); } catch(x){} boot(); };
+
+function startForm(){
+  const c = $('conf'); if (c) c.remove();
+  PICK = null; GUEST = false; $('find').value = ''; hide(); sync();
+  $('ownerWarn').hidden = !ME; if (ME) $('ownerName').textContent = end(ME.name);
+  $('formErr').hidden = true; view('form');
+}
+function sync(){
+  $('findBox').hidden = !!PICK || GUEST; $('pickBox').hidden = !PICK; $('guestBox').hidden = !GUEST; $('go').hidden = !PICK && !GUEST;
+  if (PICK) { $('pickName').textContent = PICK.name; $('pickOffice').textContent = PICK.office; }
+}
+function hide(){ $('sugg').hidden = true; $('find').setAttribute('aria-expanded', 'false'); at = -1; }
+const ICON = { p: '<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c1-4 4-6 7.500-6s6.500 2 7.500 6"/>', plus: '<path d="M12 5v14M5 12h14"/>' };
+function row(icon, title, sub, red){
+  const li = document.createElement('li'); li.setAttribute('role', 'option');
+  li.innerHTML = '<button type="button"><span class="tile' + (red ? ' r' : '') + '"><svg viewBox="0 0 24 24">' + icon + '</svg></span><span><b></b><small></small></span></button>';
+  li.querySelector('b').textContent = title; li.querySelector('small').textContent = sub; return li;
+}
+$('find').addEventListener('input', () => {
+  const q = plain($('find').value).split(' ').filter(Boolean), ul = $('sugg'); at = -1;
+  if (q.join('').length < 2) return hide();
+  const all = NAMES.filter(n => q.every(w => n.key.some(k => k.startsWith(w))));
+  hits = all.slice(0, 6); ul.innerHTML = '';
+  hits.forEach(n => { const li = row(ICON.p, n.name, n.office); li.firstChild.onclick = () => { PICK = n; hide(); sync(); $('go').focus({ preventScroll: true }); }; ul.appendChild(li); });
+  if (all.length > hits.length) { const li = document.createElement('li'); li.className = 'more'; li.textContent = (all.length - hits.length) + ' more. Keep typing to narrow it down.'; ul.appendChild(li); }
+  const g = row(ICON.plus, hits.length ? "My name isn't here" : 'No match. Add me as a guest', 'For guests from other offices and agencies', true);
+  g.firstChild.onclick = () => { GUEST = true; $('gName').value = /\s/.test($('find').value.trim()) ? cap($('find').value.trim()) : ''; hide(); sync(); $($('gName').value ? 'gOffice' : 'gName').focus(); };
+  ul.appendChild(g); ul.hidden = false; $('find').setAttribute('aria-expanded', 'true');
+});
+/* keep the field and its suggestions above the phone keyboard */
+['find', 'gName', 'gOffice'].forEach(id => $(id).addEventListener('focus', () => { if (innerWidth < 900) setTimeout(() => scrollTo({ top: $('v-form').getBoundingClientRect().top + scrollY - 12, behavior: 'smooth' }), 320); }));
+$('find').addEventListener('keydown', e => {
+  const bs = [...$('sugg').querySelectorAll('button')]; if ($('sugg').hidden || !bs.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length; [...$('sugg').children].forEach(li => li.classList.toggle('on', li.contains(bs[at]))); bs[at].scrollIntoView({ block: 'nearest' }); }
+  else if (e.key === 'Enter') { e.preventDefault(); if (at >= 0) bs[at].click(); }
+  else if (e.key === 'Escape') hide();
+});
+$('change').onclick = () => { PICK = null; sync(); $('find').focus(); };
+$('backToList').onclick = () => { GUEST = false; sync(); $('find').focus(); };
+
+$('form').onsubmit = e => {
+  e.preventDefault(); $('formErr').hidden = true;
+  const bad = t => { $('formErr').textContent = t; $('formErr').hidden = false; };
+  if (!PICK && !GUEST) return;
+  const name = PICK ? PICK.name : $('gName').value.trim(), office = PICK ? PICK.office : $('gOffice').value.trim();
+  if (GUEST && !/\S{2,}\s+\S{2,}/.test(name)) return bad('Please enter your first name and surname.');
+  if (GUEST && office.length < 2) return bad('Please enter your office or agency.');
+  $('cTitle').textContent = ME ? 'This is not your phone\'s name' : 'Is this you?'; $('cName').textContent = name; $('cOffice').textContent = office;
+  $('cText').textContent = ME ? 'This phone is already checked in as ' + end(ME.name) + ' Checking in another person is not allowed, and the attempt will be recorded with both names.'
+    : 'This phone will be registered to this name. You can only check in yourself. Attempts to check in other people are recorded.';
+  $('cYes').textContent = ME ? 'Continue anyway' : "Yes, that's me";
+  $('cYes').onclick = () => { shut('confirm'); send({ name: name, office: office }); };
+  open('confirm');
+};
+$('cNo').onclick = () => shut('confirm');
+
+async function send(p){
+  const b = $('go'); b.disabled = true; b.innerHTML = '<span class="spin"></span>Checking you in…';
+  let j; try { j = await call(Object.assign({ action: 'checkin' }, p)); } catch(e) { j = { ok: false, message: 'The connection is slow. Please tap Check in again.' }; }
+  b.disabled = false; b.textContent = 'Check in';
+  if (j.ok) { ME = j.me; return showPass(!j.again); }
+  if (j.similar) return askSimilar(p, j.similar);
+  if (j.blocked) return alarm(p, j);
+  if (j.state) return boot();
+  $('formErr').textContent = j.message || 'Something went wrong. Please try again.'; $('formErr').hidden = false;
+}
+function askSimilar(p, list){
+  const ul = $('simList'); ul.innerHTML = '';
+  list.forEach(n => { const li = row(ICON.p, n[0], n[1]); li.firstChild.onclick = () => { shut('similar'); GUEST = false; PICK = { name: n[0], office: n[1] }; sync(); send(PICK); }; ul.appendChild(li); });
+  $('sNo').onclick = () => { shut('similar'); send(Object.assign({}, p, { notListed: true })); };
+  open('similar');
+}
+function alarm(p, j){
+  const now = new Date().toLocaleTimeString('en-US', { timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit' });
+  if (j.blocked === 'phone') {
+    $('aTitle').textContent = 'One phone, one person';
+    $('aText').textContent = 'You can only check in yourself. This attempt was recorded at ' + now + '.';
+    $('aL1').textContent = 'This phone belongs to'; $('aV1').textContent = j.owner;
+    $('aL2').textContent = 'You tried to check in'; $('aV2').textContent = j.tried;
+  } else {
+    $('aTitle').textContent = 'This name is already checked in';
+    $('aText').textContent = "If that was you, you're all set. If it wasn't you, please tell the registration table. This attempt was recorded at " + now + '.';
+    $('aL1').textContent = 'Name'; $('aV1').textContent = j.tried;
+    $('aL2').textContent = 'Checked in from another phone at'; $('aV2').textContent = j.time || '';
+  }
+  const s = $('alarmSheet'); s.classList.remove('shake'); void s.offsetWidth; setTimeout(() => s.classList.add('shake'), 350);
+  try { navigator.vibrate && navigator.vibrate([180, 90, 180]); } catch(e){}
+  open('alarm');
+}
+$('aOk').onclick = () => { shut('alarm'); if (ME) showPass(false); else startForm(); };
+
+function showPass(fresh){
+  $('pFirst').textContent = firstName(ME.name) + '!'; $('pNo').textContent = String(ME.no).padStart(3, '0');
+  $('pName').textContent = ME.name; $('pOffice').textContent = ME.office; $('pTime').textContent = 'Checked in at ' + ME.time;
+  $('notMe').textContent = 'Not ' + firstName(ME.name) + '?';
+  view('pass'); if (fresh) { confetti(); $('v-pass').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+}
+$('notMe').onclick = () => { if (NAMES.length) startForm(); else { const m = ME; call({ action: 'boot' }).then(j => { ME = j.me; NAMES = (j.names || []).map(n => ({ name: n[0], office: n[1], key: plain(n[0]).split(' ') })); if (NAMES.length) startForm(); else if (!ME) boot(); else { $('notMe').textContent = 'Please see the registration table for help.'; $('notMe').disabled = true; } }).catch(() => { ME = m; }); } };
+
+/* ---------- projector ---------- */
+async function projector(){
+  $('guest').hidden = true; $('screen').hidden = false;
+  await new Promise(r => { const s = document.createElement('script'); s.src = 'qrcode.min.js'; s.onload = s.onerror = r; document.head.appendChild(s); });
+  let shown = '', last = '';
+  const load = async () => {
+    try {
+      const j = await call({ action: 'screen', key: SCREEN }, 2);
+      if (!j.ok) { $('sA').textContent = j.message; return; }
+      $('sT').textContent = j.title; $('sD').textContent = niceDate(j.date); $('sC').textContent = j.code;
+      const base = location.origin + location.pathname.replace(/index\.html$/, ''), url = base + '?k=' + encodeURIComponent(j.code);
+      if (url !== shown) { shown = url; $('qr').innerHTML = ''; if (window.QRCode) new QRCode($('qr'), { text: url, width: 640, height: 640, colorDark: '#0C3A2D', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); $('sA').textContent = base.replace(/^https?:\/\//, '').replace(/\/$/, ''); }
+      const from = +$('sN').textContent || 0, t0 = performance.now();
+      (function step(t){ const k = Math.min(1, Math.max(0, (t - t0) / 700)); $('sN').textContent = Math.round(from + (j.count - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); })(t0);
+      const top = j.latest.slice(0, 3), sig = JSON.stringify(top);
+      if (sig !== last) { last = sig; $('sL').innerHTML = ''; top.forEach((p, i) => { const d = document.createElement('div'); d.style.animationDelay = i * .12 + 's'; d.innerHTML = '<small></small><b></b><span></span>'; d.children[0].textContent = 'Guest No. ' + String(p[2]).padStart(3, '0'); d.children[1].textContent = p[0]; d.children[2].textContent = p[1]; $('sL').appendChild(d); }); }
+    } catch(e) {}
+  };
+  await load(); setInterval(load, 8000);
+}
+
+SCREEN ? projector() : boot();
+</script>
+</body>
+</html>

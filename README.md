@@ -1,2 +1,44 @@
-# boe-christmas-party
-Check-in page for the BOE Christmas Party 2026
+# BOE Christmas Party 2026
+
+The check-in page for the Bureau of Equipment Christmas Party on Dec 17, 2026. Guests scan the QR at the registration table, pick their name and check in. Every check-in is saved to a Google Sheet.
+
+**Page:** https://tenrenti01.github.io/boe-christmas-party/
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | Check-in page for phones, and the welcome screen for the projector |
+| `Code.gs` | Google Apps Script that saves check-ins to the sheet |
+| `berkshire-swash.woff2`, `nunito-sans.woff2` | Fonts |
+| `qrcode.min.js` | Draws the QR on the welcome screen |
+
+Names, the party code and the private links are not stored here. They stay in the Google Sheet.
+
+## Rules
+
+- **One phone, one person.** The first name checked in on a phone is locked to that phone.
+- **One person, one check-in.** The same name can't be checked in twice, even if it is typed differently.
+- **Blocked tries are recorded** in the Flags tab: who owns the phone, whose name they tried, and how many times.
+- **Guests from other offices** choose "My name isn't here" and type their name and office.
+
+## Running the event
+
+Everything is controlled from the Google Sheet, in the **Settings** tab or the **Christmas Party** menu.
+
+1. Open the **Welcome screen link** from Settings on the projector or laptop.
+2. Check-in opens by itself on the event date. Use **Open check-in now** or **Close check-in** to override.
+3. For someone without a phone, use **Check in someone without a phone**.
+4. To undo a check-in, delete that person's row in **Attendance**.
+5. If the link leaks, use **New party code**. The QR updates by itself.
+
+## Custom domain
+
+1. In GoDaddy DNS, add a `CNAME` record for the subdomain, pointing to `tenrenti01.github.io`.
+2. In this repo, open **Settings > Pages > Custom domain**, enter the domain and save.
+3. When the check passes, turn on **Enforce HTTPS**.
+4. In the sheet's Settings tab, change **Page address** to the new address.
+
+## Changing Code.gs
+
+Paste the new code in Apps Script, then use **Deploy > Manage deployments > Edit > New version** so the address stays the same.
