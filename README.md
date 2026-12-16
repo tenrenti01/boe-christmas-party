@@ -12,6 +12,9 @@ The check-in page for the Bureau of Equipment Christmas Party on Dec 17, 2026. G
 | `Code.gs` | Google Apps Script that saves check-ins to the sheet |
 | `berkshire-swash.woff2`, `nunito-sans.woff2` | Fonts |
 | `qrcode.min.js` | Draws the QR on the welcome screen |
+| `intro.html` | Preview of the five gift openings (pick one, tap the gift) |
+| `intro.js` | The 3D gift opening: embers, five styles, about 8 seconds, starts the music on tap |
+| `tis-the-season.mp3` | Background music, "Tis the Season" by PureComposition Royalty Free Music |
 
 Names, photos and the private links are not stored here. They stay in the Google Sheet.
 
