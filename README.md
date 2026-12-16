@@ -2,7 +2,7 @@
 
 The check-in page for the Bureau of Equipment Christmas Party on Dec 17, 2026. Guests scan the QR at the registration table, pick their name and check in. Every check-in is saved to a Google Sheet.
 
-**Page:** https://tenrenti01.github.io/boe-christmas-party/
+**Page:** https://2026xmas.boerecords.online/
 
 ## Files
 
@@ -34,10 +34,12 @@ Everything is controlled from the Google Sheet, in the **Settings** tab or the *
 
 ## Custom domain
 
-1. In GoDaddy DNS, add a `CNAME` record for the subdomain, pointing to `tenrenti01.github.io`.
-2. In this repo, open **Settings > Pages > Custom domain**, enter the domain and save.
-3. When the check passes, turn on **Enforce HTTPS**.
-4. In the sheet's Settings tab, change **Page address** to the new address.
+`2026xmas.boerecords.online` is set in two places. Keep both.
+
+1. **GoDaddy DNS:** a `CNAME` record named `2026xmas`, pointing to `tenrenti01.github.io`
+2. **This repo:** the `CNAME` file, which tells GitHub Pages which domain to answer to
+
+Phones are remembered per address, so don't change the domain once guests have started checking in.
 
 ## Changing Code.gs
 
