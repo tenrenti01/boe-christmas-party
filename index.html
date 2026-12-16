@@ -143,6 +143,9 @@ select.in{appearance:none;-webkit-appearance:none;padding-right:46px;background:
 .veil.show{opacity:1;visibility:visible}
 .sheet{width:100%;max-width:460px;max-height:92vh;overflow:auto;background:#fff;border-radius:26px;box-shadow:var(--sh);padding:26px 22px 22px;transform:translateY(40px);transition:transform .5s var(--ease)}
 .veil.show .sheet{transform:none}
+.sheet{display:flex;flex-direction:column;align-items:stretch}
+.sheet>.tile{align-self:flex-start}
+.sheet>.btn{flex:none}
 .sheet h2{font-size:23px;line-height:1.25;font-weight:800;margin-top:14px;text-wrap:balance}
 .sheet p{margin-top:8px;color:#3D4C45}
 @media (min-width:700px){.veil{place-items:center}}
@@ -316,7 +319,7 @@ try { navigator.userAgentData && navigator.userAgentData.getHighEntropyValues(['
 
 /* Talk to the sheet. Retries on its own when many people check in at once. */
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function call(body, tries = 5){
+async function call(body, tries = 7){
   for (let i = 0; i < tries; i++) {
     try {
       const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ device: DEVICE, phone: PHONE }, body)) });
@@ -496,7 +499,7 @@ $('form').onsubmit = e => {
   if (GUEST && !/\S{2,}\s+\S{2,}/.test(name)) return bad('Please enter your first name and surname.');
   if (!office) return bad('Please choose your division or group.');
   if (PICK && PICK.sure) { PICK.sure = false; return send({ name: name, office: office }); }
-  $('cTitle').textContent = ME ? 'This is not your phone\'s name' : 'Is this you?'; $('cName').textContent = name; $('cOffice').textContent = office; put('cFace', face(name, 'mid'));
+  $('cTitle').textContent = ME ? 'This phone is already registered' : 'Is this you?'; $('cYes').className = ME ? 'btn alt' : 'btn'; $('cNo').className = ME ? 'btn' : 'btn alt'; $('cYes').style.order = ME ? 2 : 0; $('cName').textContent = name; $('cOffice').textContent = office; put('cFace', face(name, 'mid'));
   $('cText').textContent = ME ? 'This phone is already checked in as ' + end(ME.name) + ' Checking in another person is not allowed, and the attempt will be recorded with both names.'
     : 'This phone will be registered to this name. You can only check in yourself. Attempts to check in other people are recorded.';
   $('cYes').textContent = ME ? 'Continue anyway' : "Yes, that's me";
@@ -506,9 +509,10 @@ $('form').onsubmit = e => {
 $('cNo').onclick = () => shut('confirm');
 
 async function send(p){
-  const b = $('go'); b.disabled = true; b.innerHTML = '<span class="spin"></span>Checking you in…';
+  const b = $('go'); b.disabled = true; b.innerHTML = '<span class="spin"></span><span>Checking you in…</span>';
+  const slow = setTimeout(() => { if (b.lastChild) b.lastChild.textContent = 'Many guests at once, please wait…'; }, 7000);
   let j; try { j = await call(Object.assign({ action: 'checkin' }, p)); } catch(e) { j = { ok: false, message: 'The connection is slow. Please tap Check in again.' }; }
-  b.disabled = false; b.textContent = 'Check in';
+  clearTimeout(slow); b.disabled = false; b.textContent = 'Check in';
   if (j.ok) { ME = j.me; return showPass(!j.again); }
   if (j.similar) return askSimilar(p, j.similar);
   if (j.blocked) return alarm(p, j);

@@ -279,38 +279,40 @@ function checkIn_(d) {
     if (near.length && !d.notListed) return { ok: false, similar: near.map(g => [g.name, g.office, g.pic ? 1 : 0]) };
   }
 
-  let done = null;
+  // Only the double-check and the save happen inside the lock, so a crowd moves quickly.
+  let rows, mine, taken, done;
   const lock = LockService.getScriptLock();
-  if (!lock.tryLock(12000)) return { ok: false, busy: true, message: 'Many guests are checking in. Trying again.' };
+  if (!lock.tryLock(20000)) return { ok: false, busy: true, message: 'Many guests are checking in. Trying again.' };
   try {
-    const rows = logRows_();
-    const mine = rows.find(r => r.device === device);
-    const taken = rows.find(r => r.device !== device && samePerson_(r.name, name));
+    rows = logRows_();
+    mine = rows.find(r => r.device === device);
+    taken = !mine && rows.find(r => samePerson_(r.name, name));
+    if (!mine && !taken) done = pass_(addRow_({ name: name, office: office, group: group, entry: entry, phone: phone, device: device }, rows));
+  } finally { lock.releaseLock(); }
 
-    if (mine) {
-      if (samePerson_(mine.name, name)) return { ok: true, again: true, me: withPhoto_(pass_(mine)) };
-      flag_('Tried to check in another person', mine.name, name, 'Blocked', phone, device,
-        'This phone is checked in as ' + mine.name + ' (Guest No. ' + mine.no + ') and tried to check in ' + name + '.');
-      return { ok: false, blocked: 'phone', owner: mine.name, tried: name };
-    }
-    if (taken) {
-      flag_('Name already checked in on another phone', UNKNOWN, name, 'Blocked', phone, device,
-        taken.name + ' checked in at ' + taken.time + ' on another phone (' + (taken.phone || 'unknown') + '). A different phone then tried the same name.');
-      return { ok: false, blocked: 'name', tried: taken.name, time: taken.time };
-    }
-    const me = addRow_({ name: name, office: office, group: group, entry: entry, phone: phone, device: device });
+  if (mine) {
+    if (samePerson_(mine.name, name)) return { ok: true, again: true, me: withPhoto_(pass_(mine)) };
+    flag_('Tried to check in another person', mine.name, name, 'Blocked', phone, device,
+      'This phone is checked in as ' + mine.name + ' (Guest No. ' + mine.no + ') and tried to check in ' + name.replace(/\.$/, '') + '.');
+    return { ok: false, blocked: 'phone', owner: mine.name, tried: name };
+  }
+  if (taken) {
+    flag_('Name already checked in on another phone', UNKNOWN, name, 'Blocked', phone, device,
+      taken.name + ' checked in at ' + taken.time + ' on another phone (' + (taken.phone || 'unknown') + '). A different phone then tried the same name.');
+    return { ok: false, blocked: 'name', tried: taken.name, time: taken.time };
+  }
+  if (entry === 'Typed in') {
     const alike = near.map(g => g.name).concat(rows.filter(r => similar_(r.name, name)).map(r => r.name));
-    if (entry === 'Typed in' && alike.length) {
+    if (alike.length) {
       flag_('Typed name looks like someone else', name, alike[0], 'Review', phone, device,
         name + ' said they are not on the list, but the name is close to ' + alike.filter((n, i) => alike.indexOf(n) === i).join('; '));
     }
-    if (entry === 'Typed in' && group === 'BOE') {
-      flag_('Not on the BOE list, chose a BOE division', name, name, 'Review', phone, device, name + ' typed their own name and chose ' + office + '. Please check if they are a BOE employee.');
+    if (group === 'BOE') {
+      flag_('Not on the BOE list, chose a BOE division', name, name, 'Review', phone, device,
+        name + ' typed their own name and chose ' + office + '. Please check if they are a BOE employee.');
     }
-    ownFlags_(device, name);
-    SpreadsheetApp.flush();
-    done = pass_(me);
-  } finally { lock.releaseLock(); }
+  }
+  ownFlags_(device, name);
   return { ok: true, me: withPhoto_(done) };
 }
 
@@ -392,9 +394,9 @@ function logRows_() {
     .map(r => ({ no: Number(r[0]) || 0, time: r[2], name: r[3], office: r[4], group: r[5], phone: r[7], device: r[8] }));
 }
 
-function addRow_(p) {
+function addRow_(p, rows) {
   const sh = book_().getSheetByName(TAB.LOG), now = new Date();
-  const no = logRows_().reduce((m, r) => Math.max(m, r.no), 0) + 1;
+  const no = (rows || logRows_()).reduce((m, r) => Math.max(m, r.no), 0) + 1;
   const time = Utilities.formatDate(now, TZ, 'h:mm a');
   sh.appendRow([no, now, "'" + time, p.name, p.office, p.group, p.entry, p.phone, p.device]);
   SpreadsheetApp.flush();
