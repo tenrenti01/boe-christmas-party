@@ -12,6 +12,8 @@ The check-in page for the Bureau of Equipment Christmas Party on Dec 17, 2026. G
 | `Code.gs` | Google Apps Script that saves check-ins to the sheet |
 | `berkshire-swash.woff2`, `nunito-sans.woff2` | Fonts |
 | `qrcode.min.js` | Draws the QR on the welcome screen |
+| `dpwh-logo.png` | DPWH logo shown at the centre of the lantern |
+| `favicon.ico`, `icon-32.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `site.webmanifest` | The lantern icon for the browser tab, bookmarks, desktop shortcut and phone home screen |
 | `intro.js` | The 3D gift that opens the check-in page: embers, five styles, about 8 seconds, starts the music on tap. One style is picked at random each visit. `?intro=0` skips it, `?intro=3` shows style 3 |
 | `intro.html` | Preview of the five gift openings (pick one, tap the gift) |
 | `tis-the-season.mp3` | Background music, "Tis the Season" by PureComposition Royalty Free Music |

@@ -10,8 +10,15 @@
 <meta name="theme-color" content="#0C3A2D">
 <meta property="og:title" content="BOE Christmas Party 2026">
 <meta property="og:description" content="Check in when you arrive at the party.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230C3A2D'/%3E%3Cpath d='M32 9l6.8 14.6 16 2-11.8 11 3.1 15.800L32 44.600 17.900 52.400 21 36.600 9.200 25.600l16-2z' fill='%23F3B93F'/%3E%3C/svg%3E">
+<meta property="og:image" content="https://2026xmas.boerecords.online/icon-maskable-512.png">
+<link rel="icon" href="favicon.ico" sizes="48x48 32x32 16x16">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="BOE Xmas 2026">
 <link rel="preload" href="berkshire-swash.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="dpwh-logo.png" as="image">
 <style>
 @font-face{font-family:"Berkshire Swash";src:url(berkshire-swash.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Nunito Sans";src:url(nunito-sans.woff2) format("woff2");font-weight:200 1000;font-display:swap}
@@ -352,7 +359,6 @@ async function call(body, tries = 7){
 function parolSVG(){
   const cx = 160, cy = 168, P = (r, a) => [cx + r * Math.sin(a), cy - r * Math.cos(a)], s = p => p.map(n => n.toFixed(1)).join(' ');
   const t = Math.PI * 2; let o = '';
-  const petals = ['#F3B93F', '#D5273F', '#2AA27A', '#F3B93F', '#D5273F', '#2AA27A', '#F3B93F', '#D5273F', '#2AA27A', '#F3B93F'];
   for (let i = 0; i < 30; i++) { // capiz ring
     const a = i * t / 30, b = (i + 1) * t / 30;
     o += '<path d="M' + s(P(98, a)) + 'L' + s(P(126, a)) + 'L' + s(P(126, b)) + 'L' + s(P(98, b)) + 'Z" fill="' + ['#FFE9B0', '#F7C65B', '#FFF4D6'][i % 3] + '" stroke="#7A4A00" stroke-width="1.2"/>';
@@ -362,11 +368,11 @@ function parolSVG(){
     const tip = P(i % 2 ? 112 : 112, (i - i % 2) * t / 10), n = P(45, (i % 2 ? i : i - 1) * t / 10);
     o += '<path d="M' + cx + ' ' + cy + 'L' + s(i % 2 ? n : tip) + 'L' + s(i % 2 ? tip : n) + 'Z" fill="' + (i % 2 ? '#B5152B' : '#E4364F') + '" stroke="#FFE2A0" stroke-width="1.6" stroke-linejoin="round"/>';
   }
-  for (let i = 0; i < 10; i++) { const a = P(27, i * t / 10), b = P(27, (i + 1) * t / 10); o += '<path d="M' + cx + ' ' + cy + 'L' + s(a) + 'L' + s(b) + 'Z" fill="' + petals[i] + '" stroke="#FFF4D6" stroke-width="1"/>'; }
-  o += '<circle cx="160" cy="168" r="7" fill="#FFF9EC"/>';
+  // DPWH logo on a cream medallion at the centre of the star
+  o += '<circle cx="160" cy="168" r="48" fill="#FFF9EC" stroke="#F3B93F" stroke-width="3"/><image href="dpwh-logo.png" xlink:href="dpwh-logo.png" x="117.8" y="125.8" width="84.4" height="84.4"/>';
   for (let i = 0; i < 20; i++) { const p = P(134, i * t / 20); o += '<circle class="b" style="animation-delay:' + (-i * .12).toFixed(2) + 's" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="5.200" fill="' + ['#FFD978', '#FF6B7D', '#7CE0B8'][i % 3] + '"/>'; }
   const tail = (x, k) => { let g = '<g transform="translate(' + x + ' 284)"><path d="M0-6V14" stroke="#F3B93F" stroke-width="3"/><circle cx="0" cy="16" r="8" fill="#F3B93F"/>'; for (let j = -4; j <= 4; j++) g += '<path d="M' + j * 2 + ' 22Q' + (j * 3.4) + ' 46 ' + (j * 4.6 + k) + ' ' + (84 - Math.abs(j) * 3) + '" fill="none" stroke="' + (j % 2 ? '#E4364F' : '#FFE2A0') + '" stroke-width="3" stroke-linecap="round"/>'; return g + '</g>'; };
-  return '<svg class="parol" viewBox="0 0 320 376" role="img" aria-label="A glowing parol, the Filipino Christmas star lantern"><defs><radialGradient id="pg"><stop offset="0" stop-color="#FFD978" stop-opacity=".75"/><stop offset="1" stop-color="#FFD978" stop-opacity="0"/></radialGradient></defs><path d="M160-1400V34" stroke="#06231A" stroke-width="3"/><circle class="glow" cx="160" cy="168" r="160" fill="url(#pg)"/>' + tail(102, -4) + tail(218, 4) + o + '</svg>';
+  return '<svg class="parol" viewBox="0 0 320 376" role="img" aria-label="A glowing parol, the Filipino Christmas star lantern, with the DPWH logo at its centre"><defs><radialGradient id="pg"><stop offset="0" stop-color="#FFD978" stop-opacity=".75"/><stop offset="1" stop-color="#FFD978" stop-opacity="0"/></radialGradient></defs><path d="M160-1400V34" stroke="#06231A" stroke-width="3"/><circle class="glow" cx="160" cy="168" r="160" fill="url(#pg)"/>' + tail(102, -4) + tail(218, 4) + o + '</svg>';
 }
 document.querySelectorAll('[data-parol]').forEach(e => e.innerHTML = parolSVG());
 
