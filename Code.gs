@@ -13,10 +13,12 @@
  * Nothing private is kept in this file. The private link and masterlist ID live in the "Settings" tab.
  */
 const TZ = 'Asia/Manila';
-const TAB = { SUMMARY: 'Summary', LOG: 'Attendance', FLAGS: 'Flags', LIST: 'Guest List', SET: 'Settings' };
+const TAB = { SUMMARY: 'Summary', LOG: 'Attendance', FLAGS: 'Flags', LIST: 'Guest List', SET: 'Settings', PICS: 'Photos' };
 const LOG_HEAD = ['Guest No.', 'Timestamp', 'Time', 'Full Name', 'Office / Agency', 'Group', 'Entry', 'Phone', 'Device ID'];
 const FLAG_HEAD = ['Timestamp', 'Time', 'What happened', 'Logged by (phone owner)', 'Logged for (name tried)', 'Tries', 'Result', 'Phone', 'Device ID', 'Details'];
 const LIST_HEAD = ['Full Name', 'Office / Agency', 'Group'];
+const BOE_DIVISIONS = ['Office of the Director', 'Equipment Planning Division', 'Equipment Operation and Maintenance Division', 'Floating Equipment Division'];
+const CREWS = ['LQ Janitorial', 'Security Services']; // counted on their own in the Summary
 const UNKNOWN = 'Unknown phone (not checked in yet)';
 const PINE = '#0C3A2D', RUBY = '#B5152B', GOLD = '#F3B93F', CREAM = '#FFF9EC';
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I
@@ -31,7 +33,7 @@ function onOpen() {
     .addItem('Close check-in', 'closeNow')
     .addItem('Automatic (event day only)', 'autoOpen')
     .addSeparator()
-    .addItem('Refresh BOE names from masterlist', 'refreshBoeNames')
+    .addItem('Refresh BOE names and photos', 'refreshBoeNames')
     .addToUi();
 }
 function openNow() { setSetting_('Check-in status', 'OPEN'); }
@@ -48,9 +50,10 @@ function deskCheckIn() {
   let office = '', group = 'Guest', full = name, entry = 'Help desk';
   if (hit.length === 1) { full = hit[0].name; office = hit[0].office; group = hit[0].group; }
   else {
-    const b = ui.prompt('Not on the Guest List', 'Office or agency of ' + name + ':', ui.ButtonSet.OK_CANCEL);
+    const b = ui.prompt('Not on the Guest List', 'Division or company of ' + name + ' (for example LQ Janitorial, Security Services or Guest):', ui.ButtonSet.OK_CANCEL);
     if (b.getSelectedButton() !== ui.Button.OK) return;
-    office = clean_(b.getResponseText());
+    office = clean_(b.getResponseText()) || 'Guest';
+    group = groupOf_(office);
   }
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -70,7 +73,7 @@ function setup() {
 
   let log = ss.getSheetByName(TAB.LOG);
   if (!log) { log = ss.getSheets()[0]; log.setName(TAB.LOG); }
-  head_(log, LOG_HEAD, PINE, [85, 150, 90, 290, 290, 80, 100, 190, 130]);
+  head_(log, LOG_HEAD, PINE, [85, 150, 90, 290, 320, 130, 180, 190, 130]);
   log.getRange('B2:B').setNumberFormat('yyyy-mm-dd hh:mm:ss');
 
   const flags = tab_(ss, TAB.FLAGS);
@@ -83,7 +86,7 @@ function setup() {
   list.getRange('D1').setFormula('={"Status";ARRAYFORMULA(IF(A2:A="","",IF(COUNTIF(Attendance!D2:D,A2:A)>0,"Present","")))}')
     .setBackground(PINE).setFontColor('#FFFFFF').setFontWeight('bold');
   list.setColumnWidth(4, 90);
-  list.getRange('F1').setValue('Add non-BOE guests below the last name: Full Name and Office / Agency. Leave Group blank or type Guest.')
+  list.getRange('F1').setValue('Add non-BOE names below the last row: Full Name and Office / Agency (for example LQ Janitorial, Security Services or their agency). Group can stay blank.')
     .setFontColor('#5C6B63').setFontStyle('italic');
 
   settingsTab_(ss);
@@ -113,6 +116,7 @@ function settingsTab_(ss) {
     ['Event title', 'Christmas Party 2026', 'Shown on the check-in page.'],
     ['Event date', '2026-12-17', 'Year-month-day. Used by AUTO.'],
     ['Check-in status', 'AUTO', 'AUTO opens only on the event date. OPEN or CLOSED overrides it.'],
+    ['Division choices', BOE_DIVISIONS.concat(CREWS).join('; '), 'The choices people can pick from, separated by semicolons. Guest is always added at the end.'],
     ['Page address', '', 'The check-in link to share or print. Update this after the custom domain is connected.'],
     ['Welcome screen key', random_(12), 'Keep private. It unlocks the welcome screen.'],
     ['Welcome screen link', '', 'Open this on the projector or the registration laptop.'],
@@ -141,31 +145,34 @@ function summaryTab_(ss) {
   [230, 330, 130].forEach((w, i) => sh.setColumnWidth(i + 1, w));
   sh.getRange('A1').setValue('BOE Christmas Party 2026').setFontSize(20).setFontWeight('bold').setFontColor(RUBY);
   sh.getRange('A2').setValue('Live attendance').setFontColor('#5C6B63');
-  sh.getRange('A4:B7').setValues([['Total present', ''], ['BOE', ''], ['Guests', ''], ['Tries flagged', '']]);
+  sh.getRange('A4:B9').setValues([['Total present', ''], ['BOE', ''], [CREWS[0], ''], [CREWS[1], ''], ['Guests', ''], ['Tries flagged', '']]);
   sh.getRange('B4').setFormula('=COUNTA(Attendance!D2:D)');
-  sh.getRange('B5').setFormula('=COUNTIF(Attendance!F2:F,"BOE")');
-  sh.getRange('B6').setFormula('=B4-B5');
-  sh.getRange('B7').setFormula('=SUM(Flags!F2:F)');
-  sh.getRange('A4:A7').setFontWeight('bold');
-  sh.getRange('A4:B7').setBackground(CREAM);
-  sh.getRange('B4:B7').setFontSize(16).setFontWeight('bold').setFontColor(PINE).setHorizontalAlignment('left');
-  sh.getRange('B7').setFontColor(RUBY);
-  sh.getRange('A9:C9').setValues([['Group', 'Office / Agency', 'Present']])
+  [5, 6, 7].forEach(r => sh.getRange('B' + r).setFormula('=COUNTIF(Attendance!F2:F,A' + r + ')'));
+  sh.getRange('B8').setFormula('=B4-SUM(B5:B7)');
+  sh.getRange('B9').setFormula('=SUM(Flags!F2:F)');
+  sh.getRange('A4:A9').setFontWeight('bold').setVerticalAlignment('middle');
+  sh.getRange('A4:B9').setBackground(CREAM);
+  sh.getRange('B4:B9').setFontSize(16).setFontWeight('bold').setFontColor(PINE).setHorizontalAlignment('left');
+  sh.getRange('B9').setFontColor(RUBY);
+  sh.getRange('A11:C11').setValues([['Group', 'Office / Agency', 'Present']])
     .setBackground(PINE).setFontColor('#FFFFFF').setFontWeight('bold');
-  sh.getRange('A10').setFormula('=IFERROR(QUERY(Attendance!D2:F,"select F, E, count(D) where D is not null group by F, E order by count(D) desc label F \'\', E \'\', count(D) \'\'",0),"No one yet")');
+  sh.getRange('A12').setFormula('=IFERROR(QUERY(Attendance!D2:F,"select F, E, count(D) where D is not null group by F, E order by count(D) desc label F \'\', E \'\', count(D) \'\'",0),"No one yet")');
 }
 
-/** Copies active BOE names and offices from the masterlist. Guests you added by hand are kept. */
+/** Copies active BOE names, offices and photos from the masterlist. Guests you added by hand are kept. */
 function refreshBoeNames() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const id = settings_(true)['BOE masterlist ID'];
   if (!id) return;
-  const rows = SpreadsheetApp.openById(id).getSheetByName('Directory').getDataRange().getDisplayValues();
+  const source = SpreadsheetApp.openById(id);
+  const rows = source.getSheetByName('Directory').getDataRange().getDisplayValues();
   const h = rows.shift();
+  const cE = h.indexOf('Employee Number'), nameOf = {};
   const cN = h.indexOf('Full Name'), cS = h.indexOf('Current Status'), cC = h.indexOf('Assigned Office Code'), cO = h.indexOf('Assigned Office');
   const seen = {}, boe = [];
   rows.forEach(r => {
     const name = clean_(r[cN]);
+    if (name && r[cS]) nameOf[r[cE]] = name;
     if (!name || !r[cS] || seen[norm_(name)]) return; // no current status = no longer active
     seen[norm_(name)] = 1;
     boe.push([name, officeLabel_(r[cC], r[cO]), 'BOE']);
@@ -177,13 +184,35 @@ function refreshBoeNames() {
   if (old.length) sh.getRange(2, 1, old.length, 3).clearContent();
   const all = boe.concat(guests);
   if (all.length) sh.getRange(2, 1, all.length, 3).setValues(all);
+  copyPhotos_(ss, source.getSheetByName('Photos'), nameOf);
   CacheService.getScriptCache().remove('list');
 }
 
+/** Keeps a private copy of the photos in a hidden "Photos" tab, so the page never opens the masterlist. */
+function copyPhotos_(ss, from, nameOf) {
+  if (!from || from.getLastRow() < 2) return;
+  const rows = from.getDataRange().getDisplayValues(), h = rows.shift();
+  const cE = h.indexOf('Employee Number'), cP = h.indexOf('Photo'), cT = h.indexOf('Thumb');
+  const out = [], done = {};
+  rows.forEach(r => {
+    const name = nameOf[r[cE]], ok = v => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v);
+    if (!name || done[name] || !ok(r[cP])) return;
+    done[name] = 1;
+    out.push([name, r[cP], ok(r[cT]) ? r[cT] : r[cP]]);
+  });
+  const sh = tab_(ss, TAB.PICS);
+  sh.clear();
+  head_(sh, ['Full Name', 'Photo', 'Thumb'], PINE, [300, 120, 120]);
+  if (out.length) sh.getRange(2, 1, out.length, 3).setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP).setValues(out);
+  sh.hideSheet();
+}
+
+function groupOf_(office) {
+  return BOE_DIVISIONS.indexOf(office) >= 0 ? 'BOE' : CREWS.indexOf(office) >= 0 ? office : 'Guest';
+}
 function officeLabel_(code, office) {
   const d = String(code || '').split('-')[0];
-  return { OD: 'Office of the Director', EPD: 'Equipment Planning Division',
-    EOMD: 'Equipment Operation and Maintenance Division', FED: 'Floating Equipment Division' }[d] || clean_(office) || 'Bureau of Equipment';
+  return { OD: BOE_DIVISIONS[0], EPD: BOE_DIVISIONS[1], EOMD: BOE_DIVISIONS[2], FED: BOE_DIVISIONS[3] }[d] || clean_(office) || 'Bureau of Equipment';
 }
 
 /* ------------------------------ Web app ------------------------------ */
@@ -196,6 +225,7 @@ function doPost(e) {
     if (d.action === 'boot') return json_(boot_(d));
     if (d.action === 'checkin') return json_(checkIn_(d));
     if (d.action === 'screen') return json_(screen_(d));
+    if (d.action === 'faces') return json_(faces_(d));
     return json_({ ok: false, message: 'Unknown request.' });
   } catch (err) {
     console.error(err);
@@ -217,8 +247,9 @@ function boot_(d) {
   const state = gate_(s);
   const device = device_(d.device);
   const mine = device && logRows_().find(r => r.device === device);
-  const out = { ok: true, state: state, title: s['Event title'], date: s['Event date'], me: mine ? pass_(mine) : null };
-  if (state === 'open') out.names = guestList_().map(g => [g.name, g.office]);
+  const out = { ok: true, state: state, title: s['Event title'], date: s['Event date'], me: mine ? withPhoto_(pass_(mine)) : null };
+  if (state === 'open') out.names = guestList_().map(g => g.pic ? [g.name, g.office, 1] : [g.name, g.office]);
+  if (state === 'open') out.divisions = String(s['Division choices'] || '').split(';').map(clean_).filter(v => v && v !== 'Guest');
   return out;
 }
 
@@ -236,13 +267,19 @@ function checkIn_(d) {
   const list = guestList_();
   const exact = list.find(g => norm_(g.name) === norm_(name));
   let near = [];
-  if (exact) { name = exact.name; office = exact.office; group = exact.group; entry = 'From list'; }
-  else {
-    if (!office) return { ok: false, message: 'Please enter your office or agency.' };
+  if (exact) {
+    name = exact.name;
+    office = office || exact.office;
+    group = office === exact.office ? exact.group : groupOf_(office);
+    entry = office === exact.office ? 'From list' : 'From list, division changed';
+  } else {
+    if (!office) return { ok: false, message: 'Please choose your division or group.' };
+    group = groupOf_(office);
     near = list.filter(g => samePerson_(g.name, name) || similar_(g.name, name)).slice(0, 3);
-    if (near.length && !d.notListed) return { ok: false, similar: near.map(g => [g.name, g.office]) };
+    if (near.length && !d.notListed) return { ok: false, similar: near.map(g => [g.name, g.office, g.pic ? 1 : 0]) };
   }
 
+  let done = null;
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(12000)) return { ok: false, busy: true, message: 'Many guests are checking in. Trying again.' };
   try {
@@ -251,7 +288,7 @@ function checkIn_(d) {
     const taken = rows.find(r => r.device !== device && samePerson_(r.name, name));
 
     if (mine) {
-      if (samePerson_(mine.name, name)) return { ok: true, again: true, me: pass_(mine) };
+      if (samePerson_(mine.name, name)) return { ok: true, again: true, me: withPhoto_(pass_(mine)) };
       flag_('Tried to check in another person', mine.name, name, 'Blocked', phone, device,
         'This phone is checked in as ' + mine.name + ' (Guest No. ' + mine.no + ') and tried to check in ' + name + '.');
       return { ok: false, blocked: 'phone', owner: mine.name, tried: name };
@@ -267,10 +304,14 @@ function checkIn_(d) {
       flag_('Typed name looks like someone else', name, alike[0], 'Review', phone, device,
         name + ' said they are not on the list, but the name is close to ' + alike.filter((n, i) => alike.indexOf(n) === i).join('; '));
     }
+    if (entry === 'Typed in' && group === 'BOE') {
+      flag_('Not on the BOE list, chose a BOE division', name, name, 'Review', phone, device, name + ' typed their own name and chose ' + office + '. Please check if they are a BOE employee.');
+    }
     ownFlags_(device, name);
     SpreadsheetApp.flush();
-    return { ok: true, me: pass_(me) };
+    done = pass_(me);
   } finally { lock.releaseLock(); }
+  return { ok: true, me: withPhoto_(done) };
 }
 
 /** Big welcome screen: QR, live count and latest arrivals. */
@@ -280,6 +321,34 @@ function screen_(d) {
   const rows = logRows_();
   return { ok: true, title: s['Event title'], date: s['Event date'], state: gate_(s),
     count: rows.length, latest: rows.slice(-6).reverse().map(r => [r.name, r.office, r.no]) };
+}
+
+/** Photos for up to 6 names at a time. Small ones for the name list, large ones once a name is picked. */
+function faces_(d) {
+  const s = settings_();
+  if (gate_(s) !== 'open' && d.key !== s['Welcome screen key']) return { ok: false };
+  const names = (Array.isArray(d.names) ? d.names : []).slice(0, 6).map(clean_);
+  return { ok: true, faces: photos_(names, d.large ? 1 : 0) };
+}
+function withPhoto_(me) { me.photo = photos_([me.name], 1)[me.name] || ''; return me; }
+
+/** Reads photos through the cache, so the sheet is opened only the first time a face is needed. */
+function photos_(names, large) {
+  const cache = CacheService.getScriptCache(), out = {};
+  const key = n => (large ? 'L:' : 'S:') + norm_(n);
+  const hit = names.length ? cache.getAll(names.map(key)) : {};
+  const miss = names.filter(n => { if (hit[key(n)]) { out[n] = hit[key(n)]; return false; } return true; });
+  const sh = miss.length ? book_().getSheetByName(TAB.PICS) : null;
+  if (!sh || sh.getLastRow() < 2) return out;
+  const have = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getDisplayValues().map(r => norm_(r[0]));
+  miss.forEach(n => {
+    const i = have.indexOf(norm_(n));
+    if (i < 0) return;
+    const v = sh.getRange(i + 2, large ? 2 : 3).getDisplayValue();
+    out[n] = v;
+    if (v.length < 90000) cache.put(key(n), v, 21600);
+  });
+  return out;
 }
 
 /* ------------------------------ Sheet helpers ------------------------------ */
@@ -306,9 +375,11 @@ function guestList_() {
   const cache = CacheService.getScriptCache();
   const hit = cache.get('list');
   if (hit) return JSON.parse(hit);
+  const pics = book_().getSheetByName(TAB.PICS), withPic = {};
+  if (pics && pics.getLastRow() > 1) pics.getRange(2, 1, pics.getLastRow() - 1, 1).getDisplayValues().forEach(r => { withPic[norm_(r[0])] = 1; });
   const sh = book_().getSheetByName(TAB.LIST);
   const out = sh.getLastRow() < 2 ? [] : sh.getRange(2, 1, sh.getLastRow() - 1, 3).getDisplayValues()
-    .filter(r => r[0].trim()).map(r => ({ name: clean_(r[0]), office: clean_(r[1]), group: r[2] === 'BOE' ? 'BOE' : 'Guest' }));
+    .filter(r => r[0].trim()).map(r => ({ name: clean_(r[0]), office: clean_(r[1]), group: r[2] === 'BOE' ? 'BOE' : groupOf_(clean_(r[1])), pic: withPic[norm_(r[0])] ? 1 : 0 }));
   const txt = JSON.stringify(out);
   if (txt.length < 90000) cache.put('list', txt, 30); // new names you add show up within 30 seconds
   return out;

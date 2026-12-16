@@ -13,14 +13,15 @@ The check-in page for the Bureau of Equipment Christmas Party on Dec 17, 2026. G
 | `berkshire-swash.woff2`, `nunito-sans.woff2` | Fonts |
 | `qrcode.min.js` | Draws the QR on the welcome screen |
 
-Names and the private links are not stored here. They stay in the Google Sheet.
+Names, photos and the private links are not stored here. They stay in the Google Sheet.
 
 ## Rules
 
 - **One phone, one person.** The first name checked in on a phone is locked to that phone.
 - **One person, one check-in.** The same name can't be checked in twice, even if it is typed differently.
 - **Blocked tries are recorded** in the Flags tab: who owns the phone, whose name they tried, and how many times.
-- **Guests from other offices** choose "My name isn't here" and type their name and office.
+- **Division is filled in automatically** for BOE employees, and anyone can change it.
+- **LQ Janitorial, Security Services and guests** choose "My name isn't here", type their name and pick their group.
 
 ## Running the event
 

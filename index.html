@@ -24,7 +24,7 @@
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;min-height:100dvh;background:var(--pine);color:var(--ink);font:400 16px/1.5 "Nunito Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-button,input{font:inherit;color:inherit}
+button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 h1,h2,p{margin:0}
@@ -77,22 +77,25 @@ label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
 .in{width:100%;height:54px;padding:0 16px;border:1.5px solid #CFC6AF;border-radius:14px;background:#fff;font-size:17px;transition:border-color .2s,box-shadow .2s}
 .in::placeholder{color:#76827B}
 .in:focus{outline:none;border-color:var(--pine-2);box-shadow:0 0 0 4px rgba(20,82,63,.16)}
+select.in{appearance:none;-webkit-appearance:none;padding-right:46px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%230C3A2D' stroke-width='2.400' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 7.500 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center;text-overflow:ellipsis}
+.hint{font-size:14px;color:var(--muted);margin-top:6px}
 .sugg{list-style:none;margin:8px 0 0;padding:6px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh-s);display:grid;gap:2px;animation:rise .35s var(--ease) both}
-.sugg button{display:flex;gap:12px;align-items:center;width:100%;min-height:54px;text-align:left;border:0;background:none;border-radius:12px;padding:8px 10px;transition:background .2s}
+.sugg button{display:flex;gap:14px;align-items:center;width:100%;min-height:72px;text-align:left;border:0;background:none;border-radius:12px;padding:18px 10px 8px;transition:background .2s}
 .sugg button:hover,.sugg .on button{background:var(--cream)}
 .sugg b{display:block;font-weight:700;font-size:15.5px;line-height:1.25}
 .sugg small{display:block;color:var(--muted);font-size:13.5px;line-height:1.3}
+.sugg .tile{width:46px;height:46px;border-radius:50%}
 .sugg .more{padding:8px 12px;color:var(--muted);font-size:14px}
 .tile{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(150deg,#1D6B53,var(--pine));box-shadow:0 4px 10px rgba(12,58,45,.3)}
 .tile.r{background:linear-gradient(150deg,#D5273F,var(--ruby-d));box-shadow:0 4px 10px rgba(138,13,30,.3)}
 .tile svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.picked{display:flex;gap:14px;align-items:center;margin-top:18px;padding:14px;border-radius:16px;background:var(--cream);border:1px solid var(--line);box-shadow:var(--sh-s);animation:rise .45s var(--ease) both}
+.picked{display:flex;gap:14px;align-items:center;margin-top:18px;padding:26px 14px 14px;border-radius:16px;background:var(--cream);border:1px solid var(--line);box-shadow:var(--sh-s);animation:rise .45s var(--ease) both}
 .picked b{display:block;font-size:17px;line-height:1.25;font-weight:800}
 .picked small{color:var(--muted);font-size:14px}
 .picked small{display:block;line-height:1.35}
 .picked .txt{display:block;padding:6px 0 0;min-height:36px;font-size:15px}
 .picked{align-items:flex-start}
-.sheet .picked{margin-top:14px;animation:none}
+.sheet .picked{margin-top:14px;padding-top:38px;align-items:center;animation:none}
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:18px;padding:10px 20px;border:0;border-radius:16px;background:linear-gradient(180deg,#C91C35,var(--ruby));color:#fff;font-weight:800;font-size:18px;box-shadow:0 2px 0 var(--ruby-d),0 10px 22px rgba(138,13,30,.32);transition:transform .25s var(--ease),box-shadow .25s,opacity .25s}
 .btn:hover{transform:translateY(-1px)}
 .btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--ruby-d),0 4px 10px rgba(138,13,30,.3)}
@@ -109,13 +112,25 @@ label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
 .wait{display:grid;justify-items:center;gap:14px;padding:22px 0;color:var(--muted);text-align:center}
 .wait .spin{border-color:#E2DAC6;border-top-color:var(--ruby);width:34px;height:34px}
 
+/* ---------- photo in a circle, with a Santa hat ---------- */
+.face{--s:46px;position:relative;flex:none;width:var(--s);height:var(--s);display:inline-block}
+.face .ph{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;overflow:hidden;background:linear-gradient(150deg,#1D6B53,var(--pine));color:#fff;font-weight:800;font-size:calc(var(--s)*.34);box-shadow:0 0 0 2px #fff,0 4px 12px rgba(12,58,45,.35)}
+.face img{width:100%;height:100%;object-fit:cover;display:block;animation:fade .5s var(--ease) both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.face .hat{position:absolute;width:94%;left:-6%;top:-40%;transform:rotate(-12deg);transform-origin:40% 90%;filter:drop-shadow(0 2px 2px rgba(60,5,12,.28));pointer-events:none}
+.face.big{--s:132px}.face.mid{--s:76px}
+.face.big .ph{box-shadow:0 0 0 5px #fff,0 10px 26px rgba(12,58,45,.35)}
+.face.big .hat{animation:nod 4.5s ease-in-out infinite alternate}
+@keyframes nod{from{transform:rotate(-15deg)}to{transform:rotate(-8deg)}}
+
 /* ---------- pass ---------- */
 .pass{padding:0;overflow:hidden;text-align:center}
-.pass .top{background:linear-gradient(180deg,#C91C35,var(--ruby-d));color:#fff;padding:26px 22px 38px;position:relative}
+.pass .top{background:linear-gradient(180deg,#C91C35,var(--ruby-d));color:#fff;padding:24px 22px 146px;position:relative}
 .pass .top p{font-weight:600;opacity:.95}
 .pass .top h2{font:400 clamp(30px,8.4vw,40px)/1.1 "Berkshire Swash",Georgia,serif;margin-top:4px}
 .pass .top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:16px;background:radial-gradient(circle at 12px 20px,#fff 13px,transparent 13.5px) 0 0/24px 16px repeat-x}
-.pass .in2{padding:18px 22px 24px}
+.pass .in2{padding:0 22px 24px;position:relative;z-index:1}
+.pass .face{margin:-66px auto 14px;display:block}
 .pass .no{font-weight:800;font-size:68px;line-height:1;color:var(--pine);font-variant-numeric:tabular-nums;margin:2px 0 10px}
 .pass .lbl{color:var(--muted);font-weight:600;font-size:15px}
 .pass .who{font-weight:800;font-size:19px;line-height:1.25}
@@ -159,10 +174,12 @@ label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
 .count b{display:block;font-size:clamp(40px,4.2vw,76px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
 .count span{font-weight:700;font-size:clamp(14px,1.1vw,20px)}
 .late{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.late div{background:var(--cream);color:var(--ink);border-radius:20px;box-shadow:var(--sh-s);padding:14px 20px;display:flex;flex-direction:column;justify-content:center;min-width:0;animation:rise .7s var(--ease) both}
+.late .g{background:var(--cream);color:var(--ink);border-radius:20px;box-shadow:var(--sh-s);padding:22px 20px 14px;display:flex;align-items:center;gap:18px;min-width:0;animation:rise .7s var(--ease) both}
+.late .g>div{min-width:0;display:flex;flex-direction:column}
+.late .face{--s:clamp(56px,4.6vw,88px)}
 .late small{color:var(--ruby);font-weight:700;font-size:clamp(13px,1vw,18px)}
 .late b{font-size:clamp(16px,1.35vw,26px);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.late span{color:var(--muted);font-size:clamp(13px,1vw,18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.late .g>div>span{color:var(--muted);font-size:clamp(13px,1vw,18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:900px){.screen{height:auto;min-height:100vh;grid-template-columns:1fr;grid-template-rows:none;text-align:center}.screen h1{font-size:44px}.qrcard{justify-self:center}.qrcard h2{font-size:24px}.screen .parol{margin:0 auto}#qr{width:min(70vw,320px)}.late{display:none}.foot{justify-content:center}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
@@ -201,14 +218,19 @@ label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
           <ul class="sugg" id="sugg" role="listbox" hidden></ul>
         </div>
         <div id="pickBox" class="picked" hidden>
-          <div class="tile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c1-4 4-6 7.500-6s6.500 2 7.500 6"/></svg></div>
+          <span id="pickFace"></span>
           <div><b id="pickName"></b><small id="pickOffice"></small><button type="button" class="txt" id="change">Change name</button></div>
         </div>
         <div id="guestBox" hidden>
           <div class="field"><label for="gName">Full name</label><input class="in" id="gName" placeholder="First name, middle initial, surname" autocomplete="name" autocapitalize="words" spellcheck="false" maxlength="80"></div>
-          <div class="field"><label for="gOffice">Office or agency</label><input class="in" id="gOffice" placeholder="Example: DPWH Regional Office III" autocomplete="organization" maxlength="100"></div>
           <button type="button" class="txt" id="backToList">Back to the name list</button>
         </div>
+        <div class="field" id="divBox" hidden>
+          <label for="div">Division or group</label>
+          <select class="in" id="div"></select>
+          <p class="hint" id="divHint">Filled in from the BOE list. Change it if it's wrong.</p>
+        </div>
+        <div class="field" id="orgBox" hidden><label for="gOffice">Office or company (optional)</label><input class="in" id="gOffice" placeholder="Example: DPWH Regional Office III" autocomplete="organization" maxlength="100"></div>
         <div class="err" id="formErr" hidden></div>
         <button class="btn" id="go" type="submit" hidden>Check in</button>
       </form>
@@ -218,6 +240,7 @@ label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
     <section class="card pass" id="v-pass" hidden>
       <div class="top"><p>Merry Christmas,</p><h2 id="pFirst"></h2></div>
       <div class="in2">
+        <span id="pFace"></span>
         <p class="lbl">Guest No.</p><p class="no" id="pNo"></p>
         <p class="who" id="pName"></p><p class="of" id="pOffice"></p>
         <div class="ok"><svg viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg><span id="pTime"></span></div>
@@ -231,9 +254,8 @@ label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
 
 <!-- Confirm -->
 <div class="veil" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cTitle"><div class="sheet">
-  <div class="tile"><svg viewBox="0 0 24 24"><rect x="6.500" y="2.500" width="11" height="19" rx="2.500"/><path d="M11 18.500h2"/></svg></div>
-  <h2 id="cTitle"></h2>
-  <div class="picked"><div><b id="cName"></b><small id="cOffice"></small></div></div>
+  <h2 id="cTitle" style="margin-top:0"></h2>
+  <div class="picked"><span id="cFace"></span><div><b id="cName"></b><small id="cOffice"></small></div></div>
   <p id="cText"></p>
   <button class="btn" id="cYes"></button>
   <button class="btn alt" id="cNo">Go back</button>
@@ -356,6 +378,29 @@ function confetti(){
   })(t0);
 }
 
+/* ---------- faces ---------- */
+const HAT = '<svg class="hat" viewBox="0 0 120 84" aria-hidden="true"><g fill="#FFFDF7" stroke="#FFFDF7" stroke-width="7" stroke-linejoin="round"><path d="M17 62C20 34 40 8 66 8c24 0 37 18 41 42-9-9-17-12-24-11 5 8 7 15 7 23z"/></g><path d="M17 62C20 34 40 8 66 8c24 0 37 18 41 42-9-9-17-12-24-11 5 8 7 15 7 23z" fill="#C91C35"/><path d="M66 8c24 0 37 18 41 42-9-9-17-12-24-11C80 28 74 17 60 9c2-.7 4-1 6-1z" fill="#A11226"/><path d="M34 40c5-12 13-20 24-24" fill="none" stroke="#E85A6D" stroke-width="3.500" stroke-linecap="round"/><rect x="8" y="56" width="90" height="21" rx="10.500" fill="#FFFDF7"/><path d="M18 68c8 3 14 3 21 0s14-3 21 0 14 3 22 0" fill="none" stroke="#DDD8C8" stroke-width="2.500" stroke-linecap="round"/><circle cx="107" cy="54" r="11.500" fill="#FFFDF7"/><path d="M101 58c3 4 8 5 12 2" fill="none" stroke="#DDD8C8" stroke-width="2.500" stroke-linecap="round"/></svg>';
+const initials = n => { const c = n.includes(',') ? n.split(',') : [n.split(' ').slice(-1)[0], n]; const f = (c[1] || c[0]).trim(); return ((f[0] || '') + (c[0].trim()[0] || '')).toUpperCase(); };
+const FACES = {}; // name -> { s: small photo, l: large photo }
+const pic = u => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u || '') ? u : '';
+function face(name, size, src){
+  const s = document.createElement('span'); s.className = 'face ' + (size || ''); s.innerHTML = '<span class="ph"></span>' + HAT; s.dataset.n = name;
+  const f = FACES[name] || {}; paint(s, pic(src) || f.l || f.s); return s;
+}
+function paint(el, src){
+  const p = el.querySelector('.ph');
+  if (!src) { p.textContent = initials(el.dataset.n); return; }
+  const im = new Image(); im.alt = ''; im.onload = () => { p.textContent = ''; p.appendChild(im); }; if (!p.firstChild) p.textContent = initials(el.dataset.n); im.src = src;
+}
+async function loadFaces(names, large, key){
+  const k = large ? 'l' : 's', need = names.filter(n => !(FACES[n] || {})[k]).slice(0, 6); if (!need.length) return;
+  try {
+    const j = await call({ action: 'faces', names: need, large: large ? 1 : 0, key: key }, 2);
+    Object.keys(j.faces || {}).forEach(n => { const u = pic(j.faces[n]); if (!u) return; (FACES[n] = FACES[n] || {})[k] = u; document.querySelectorAll('.face').forEach(e => { if (e.dataset.n === n && (large || !e.querySelector('img'))) paint(e, u); }); });
+  } catch(e) {}
+}
+function put(id, el){ $(id).innerHTML = ''; $(id).appendChild(el); }
+
 /* ---------- helpers ---------- */
 const VIEWS = ['wait', 'closed', 'form', 'pass', 'err'];
 function view(v){ VIEWS.forEach(n => $('v-' + n).hidden = n !== v); $('guest').classList.toggle('typing', v === 'form'); }
@@ -371,14 +416,15 @@ const end = n => n.replace(/\.$/, '') + '.';
 function niceDate(d){ const x = new Date(d + 'T12:00:00+08:00'); return isNaN(x) ? '' : x.toLocaleDateString('en-US', { timeZone: 'Asia/Manila', weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' }); }
 
 /* ---------- guest flow ---------- */
-let NAMES = [], ME = null, PICK = null, GUEST = false, hits = [], at = -1;
+let NAMES = [], ME = null, PICK = null, GUEST = false, hits = [], at = -1, faceTimer = 0;
+const guestOf = n => ({ name: n[0], office: n[1], pic: n[2], key: plain(n[0]).split(' ') });
 
 async function boot(){
   view('wait');
   let j; try { j = await call({ action: 'boot' }); } catch(e) { return view('err'); }
   if (j.title) $('title').textContent = j.title;
   const when = niceDate(j.date); if (when) $('when').textContent = when;
-  NAMES = (j.names || []).map(n => ({ name: n[0], office: n[1], key: plain(n[0]).split(' ') }));
+  NAMES = (j.names || []).map(guestOf); DIVS = j.divisions || DIVS;
   ME = j.me;
   if (ME) return showPass(false);
   if (j.state === 'early') { $('closedTitle').textContent = 'Check-in opens on ' + when; $('closedText').textContent = 'Come back to this page when you arrive at the party.'; return view('closed'); }
@@ -389,19 +435,34 @@ $('again').onclick = $('retry').onclick = boot;
 
 function startForm(){
   const c = $('conf'); if (c) c.remove();
-  PICK = null; GUEST = false; $('find').value = ''; hide(); sync();
+  PICK = null; GUEST = false; divFor = null; $('find').value = ''; hide(); sync();
   $('ownerWarn').hidden = !ME; if (ME) $('ownerName').textContent = end(ME.name);
   $('formErr').hidden = true; view('form');
 }
 function sync(){
-  $('findBox').hidden = !!PICK || GUEST; $('pickBox').hidden = !PICK; $('guestBox').hidden = !GUEST; $('go').hidden = !PICK && !GUEST;
-  if (PICK) { $('pickName').textContent = PICK.name; $('pickOffice').textContent = PICK.office; }
+  $('findBox').hidden = !!PICK || GUEST; $('pickBox').hidden = !PICK; $('guestBox').hidden = !GUEST; $('go').hidden = $('divBox').hidden = !PICK && !GUEST; divisions();
+  if (PICK) { $('pickName').textContent = PICK.name; $('pickOffice').textContent = PICK.office; put('pickFace', face(PICK.name)); if (PICK.pic) loadFaces([PICK.name], true); }
 }
+/* Division is filled in from the list, and anyone can change it */
+let DIVS = [], divFor = null;
+function divisions(){
+  const who = PICK ? PICK.name : GUEST ? '+' : null;
+  if (who && who !== divFor) {
+    const own = PICK && PICK.office, list = DIVS.slice(); if (own && own !== 'Guest' && !list.includes(own)) list.unshift(own); list.push('Guest');
+    const el = $('div'); el.innerHTML = '';
+    if (!own) { const o = new Option('Choose one', ''); o.disabled = true; el.add(o); }
+    list.forEach(v => el.add(new Option(v, v))); el.value = own || '';
+    $('gOffice').value = '';
+  }
+  divFor = who; $('divHint').hidden = !PICK; $('orgBox').hidden = !who || $('div').value !== 'Guest';
+}
+$('div').onchange = () => { divisions(); $('formErr').hidden = true; };
 function hide(){ $('sugg').hidden = true; $('find').setAttribute('aria-expanded', 'false'); at = -1; }
 const ICON = { p: '<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c1-4 4-6 7.500-6s6.500 2 7.500 6"/>', plus: '<path d="M12 5v14M5 12h14"/>' };
 function row(icon, title, sub, red){
   const li = document.createElement('li'); li.setAttribute('role', 'option');
   li.innerHTML = '<button type="button"><span class="tile' + (red ? ' r' : '') + '"><svg viewBox="0 0 24 24">' + icon + '</svg></span><span><b></b><small></small></span></button>';
+  if (!red) li.querySelector('.tile').replaceWith(face(title));
   li.querySelector('b').textContent = title; li.querySelector('small').textContent = sub; return li;
 }
 $('find').addEventListener('input', () => {
@@ -411,8 +472,9 @@ $('find').addEventListener('input', () => {
   hits = all.slice(0, 6); ul.innerHTML = '';
   hits.forEach(n => { const li = row(ICON.p, n.name, n.office); li.firstChild.onclick = () => { PICK = n; hide(); sync(); $('go').focus({ preventScroll: true }); }; ul.appendChild(li); });
   if (all.length > hits.length) { const li = document.createElement('li'); li.className = 'more'; li.textContent = (all.length - hits.length) + ' more. Keep typing to narrow it down.'; ul.appendChild(li); }
-  const g = row(ICON.plus, hits.length ? "My name isn't here" : 'No match. Add me as a guest', 'For guests from other offices and agencies', true);
-  g.firstChild.onclick = () => { GUEST = true; $('gName').value = /\s/.test($('find').value.trim()) ? cap($('find').value.trim()) : ''; hide(); sync(); $($('gName').value ? 'gOffice' : 'gName').focus(); };
+  const g = row(ICON.plus, hits.length ? "My name isn't here" : 'No match. Add me as a guest', 'LQ Janitorial, Security Services and guests', true);
+  g.firstChild.onclick = () => { GUEST = true; $('gName').value = /\s/.test($('find').value.trim()) ? cap($('find').value.trim()) : ''; hide(); sync(); $($('gName').value ? 'div' : 'gName').focus(); };
+  clearTimeout(faceTimer); const want = hits.filter(n => n.pic).map(n => n.name); if (want.length) faceTimer = setTimeout(() => loadFaces(want, false), 350);
   ul.appendChild(g); ul.hidden = false; $('find').setAttribute('aria-expanded', 'true');
 });
 /* keep the field and its suggestions above the phone keyboard */
@@ -430,10 +492,11 @@ $('form').onsubmit = e => {
   e.preventDefault(); $('formErr').hidden = true;
   const bad = t => { $('formErr').textContent = t; $('formErr').hidden = false; };
   if (!PICK && !GUEST) return;
-  const name = PICK ? PICK.name : $('gName').value.trim(), office = PICK ? PICK.office : $('gOffice').value.trim();
+  const name = PICK ? PICK.name : $('gName').value.trim(), dv = $('div').value, office = dv === 'Guest' ? ($('gOffice').value.trim() || 'Guest') : dv;
   if (GUEST && !/\S{2,}\s+\S{2,}/.test(name)) return bad('Please enter your first name and surname.');
-  if (GUEST && office.length < 2) return bad('Please enter your office or agency.');
-  $('cTitle').textContent = ME ? 'This is not your phone\'s name' : 'Is this you?'; $('cName').textContent = name; $('cOffice').textContent = office;
+  if (!office) return bad('Please choose your division or group.');
+  if (PICK && PICK.sure) { PICK.sure = false; return send({ name: name, office: office }); }
+  $('cTitle').textContent = ME ? 'This is not your phone\'s name' : 'Is this you?'; $('cName').textContent = name; $('cOffice').textContent = office; put('cFace', face(name, 'mid'));
   $('cText').textContent = ME ? 'This phone is already checked in as ' + end(ME.name) + ' Checking in another person is not allowed, and the attempt will be recorded with both names.'
     : 'This phone will be registered to this name. You can only check in yourself. Attempts to check in other people are recorded.';
   $('cYes').textContent = ME ? 'Continue anyway' : "Yes, that's me";
@@ -454,7 +517,8 @@ async function send(p){
 }
 function askSimilar(p, list){
   const ul = $('simList'); ul.innerHTML = '';
-  list.forEach(n => { const li = row(ICON.p, n[0], n[1]); li.firstChild.onclick = () => { shut('similar'); GUEST = false; PICK = { name: n[0], office: n[1] }; sync(); send(PICK); }; ul.appendChild(li); });
+  list.forEach(n => { const li = row(ICON.p, n[0], n[1]); li.firstChild.onclick = () => { shut('similar'); GUEST = false; PICK = guestOf(n); PICK.sure = true; sync(); $('go').focus({ preventScroll: true }); }; ul.appendChild(li); });
+  loadFaces(list.filter(n => n[2]).map(n => n[0]), false);
   $('sNo').onclick = () => { shut('similar'); send(Object.assign({}, p, { notListed: true })); };
   open('similar');
 }
@@ -479,11 +543,12 @@ $('aOk').onclick = () => { shut('alarm'); if (ME) showPass(false); else startFor
 
 function showPass(fresh){
   $('pFirst').textContent = firstName(ME.name) + '!'; $('pNo').textContent = String(ME.no).padStart(3, '0');
+  put('pFace', face(ME.name, 'big', ME.photo));
   $('pName').textContent = ME.name; $('pOffice').textContent = ME.office; $('pTime').textContent = 'Checked in at ' + ME.time;
   $('notMe').textContent = 'Not ' + firstName(ME.name) + '?';
   view('pass'); if (fresh) { confetti(); $('v-pass').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 }
-$('notMe').onclick = () => { if (NAMES.length) startForm(); else { const m = ME; call({ action: 'boot' }).then(j => { ME = j.me; NAMES = (j.names || []).map(n => ({ name: n[0], office: n[1], key: plain(n[0]).split(' ') })); if (NAMES.length) startForm(); else if (!ME) boot(); else { $('notMe').textContent = 'Please see the registration table for help.'; $('notMe').disabled = true; } }).catch(() => { ME = m; }); } };
+$('notMe').onclick = () => { if (NAMES.length) startForm(); else { const m = ME; call({ action: 'boot' }).then(j => { ME = j.me; NAMES = (j.names || []).map(guestOf); DIVS = j.divisions || DIVS; if (NAMES.length) startForm(); else if (!ME) boot(); else { $('notMe').textContent = 'Please see the registration table for help.'; $('notMe').disabled = true; } }).catch(() => { ME = m; }); } };
 
 /* ---------- projector ---------- */
 async function projector(){
@@ -500,7 +565,7 @@ async function projector(){
       const from = +$('sN').textContent || 0, t0 = performance.now();
       (function step(t){ const k = Math.min(1, Math.max(0, (t - t0) / 700)); $('sN').textContent = Math.round(from + (j.count - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); })(t0);
       const top = j.latest.slice(0, 3), sig = JSON.stringify(top);
-      if (sig !== last) { last = sig; $('sL').innerHTML = ''; top.forEach((p, i) => { const d = document.createElement('div'); d.style.animationDelay = i * .12 + 's'; d.innerHTML = '<small></small><b></b><span></span>'; d.children[0].textContent = 'Guest No. ' + String(p[2]).padStart(3, '0'); d.children[1].textContent = p[0]; d.children[2].textContent = p[1]; $('sL').appendChild(d); }); }
+      if (sig !== last) { last = sig; $('sL').innerHTML = ''; top.forEach((p, i) => { const d = document.createElement('div'); d.className = 'g'; d.style.animationDelay = i * .12 + 's'; d.innerHTML = '<div><small></small><b></b><span></span></div>'; const t = d.firstChild.children; t[0].textContent = 'Guest No. ' + String(p[2]).padStart(3, '0'); t[1].textContent = p[0]; t[2].textContent = p[1]; d.prepend(face(p[0])); $('sL').appendChild(d); }); loadFaces(top.map(p => p[0]), true, SCREEN); }
     } catch(e) {}
   };
   await load(); setInterval(load, 8000);
