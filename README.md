@@ -13,7 +13,7 @@ The check-in page for the Bureau of Equipment Christmas Party on Dec 17, 2026. G
 | `berkshire-swash.woff2`, `nunito-sans.woff2` | Fonts |
 | `qrcode.min.js` | Draws the QR on the welcome screen |
 
-Names, the party code and the private links are not stored here. They stay in the Google Sheet.
+Names and the private links are not stored here. They stay in the Google Sheet.
 
 ## Rules
 
@@ -30,7 +30,6 @@ Everything is controlled from the Google Sheet, in the **Settings** tab or the *
 2. Check-in opens by itself on the event date. Use **Open check-in now** or **Close check-in** to override.
 3. For someone without a phone, use **Check in someone without a phone**.
 4. To undo a check-in, delete that person's row in **Attendance**.
-5. If the link leaks, use **New party code**. The QR updates by itself.
 
 ## Custom domain
 

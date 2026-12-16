@@ -10,7 +10,7 @@
  *  - Blocked tries are written to "Flags": who owns the phone, and whose name they tried.
  *  - To undo a check-in, delete that person's row in "Attendance". The name and the phone are free again.
  *
- * Nothing private is kept in this file. The party code, links and masterlist ID live in the "Settings" tab.
+ * Nothing private is kept in this file. The private link and masterlist ID live in the "Settings" tab.
  */
 const TZ = 'Asia/Manila';
 const TAB = { SUMMARY: 'Summary', LOG: 'Attendance', FLAGS: 'Flags', LIST: 'Guest List', SET: 'Settings' };
@@ -31,14 +31,12 @@ function onOpen() {
     .addItem('Close check-in', 'closeNow')
     .addItem('Automatic (event day only)', 'autoOpen')
     .addSeparator()
-    .addItem('New party code', 'newPartyCode')
     .addItem('Refresh BOE names from masterlist', 'refreshBoeNames')
     .addToUi();
 }
 function openNow() { setSetting_('Check-in status', 'OPEN'); }
 function closeNow() { setSetting_('Check-in status', 'CLOSED'); }
 function autoOpen() { setSetting_('Check-in status', 'AUTO'); }
-function newPartyCode() { setSetting_('Party code', random_(4)); }
 
 /** For drivers, staff and guests with no phone. Same duplicate rules apply. */
 function deskCheckIn() {
@@ -115,26 +113,23 @@ function settingsTab_(ss) {
     ['Event title', 'Christmas Party 2026', 'Shown on the check-in page.'],
     ['Event date', '2026-12-17', 'Year-month-day. Used by AUTO.'],
     ['Check-in status', 'AUTO', 'AUTO opens only on the event date. OPEN or CLOSED overrides it.'],
-    ['Party code', random_(4), 'Guests need this code. It is already inside the QR. Change it if the link leaks.'],
-    ['Page address', '', 'Address of the check-in page. Update this after the custom domain is connected.'],
-    ['Check-in link', '', 'Share or print this one. The party code is included.'],
+    ['Page address', '', 'The check-in link to share or print. Update this after the custom domain is connected.'],
     ['Welcome screen key', random_(12), 'Keep private. It unlocks the welcome screen.'],
     ['Welcome screen link', '', 'Open this on the projector or the registration laptop.'],
     ['BOE masterlist ID', '', 'The Google Sheet that holds the BOE employee Directory.']
   ];
   const have = settings_(true);
   rows.forEach((r, i) => { if (have[r[0]]) r[1] = have[r[0]]; });
+  sh.getRange('A2:C30').clear().clearDataValidations();
   sh.getRange(2, 1, rows.length, 3).setNumberFormat('@').setValues(rows);
   const at = n => 2 + rows.findIndex(r => r[0] === n);
-  const link = (row, q, v) => sh.getRange(row, 2).setNumberFormat('General')
-    .setFormula('=IF(B' + at('Page address') + '="","",B' + at('Page address') + '&"?' + q + '="&B' + at(v) + ')');
-  link(at('Check-in link'), 'k', 'Party code');
-  link(at('Welcome screen link'), 'screen', 'Welcome screen key');
+  const page = 'B' + at('Page address');
+  sh.getRange(at('Welcome screen link'), 2).setNumberFormat('General')
+    .setFormula('=IF(' + page + '="","",' + page + '&"?screen="&B' + at('Welcome screen key') + ')');
   sh.getRange(at('Check-in status'), 2).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(['AUTO', 'OPEN', 'CLOSED'], false).setAllowInvalid(false).build());
   sh.getRange(2, 1, rows.length, 1).setFontWeight('bold');
   sh.getRange(2, 3, rows.length, 1).setFontColor('#5C6B63');
-  sh.getRange(at('Party code'), 2).setFontWeight('bold').setFontColor(RUBY).setFontSize(13);
   CacheService.getScriptCache().remove('settings');
 }
 
@@ -208,19 +203,18 @@ function doPost(e) {
   }
 }
 
-/** Is check-in open, and is the party code right? */
-function gate_(s, code) {
+/** Is check-in open right now? */
+function gate_(s) {
   const status = String(s['Check-in status'] || 'AUTO').toUpperCase();
   const today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
   if (status === 'CLOSED') return 'closed';
   if (status !== 'OPEN' && today !== s['Event date']) return today < s['Event date'] ? 'early' : 'closed';
-  if (String(code || '').trim().toUpperCase() !== String(s['Party code']).toUpperCase()) return 'code';
   return 'open';
 }
 
 function boot_(d) {
   const s = settings_();
-  const state = gate_(s, d.code);
+  const state = gate_(s);
   const device = device_(d.device);
   const mine = device && logRows_().find(r => r.device === device);
   const out = { ok: true, state: state, title: s['Event title'], date: s['Event date'], me: mine ? pass_(mine) : null };
@@ -230,7 +224,7 @@ function boot_(d) {
 
 function checkIn_(d) {
   const s = settings_();
-  const state = gate_(s, d.code);
+  const state = gate_(s);
   if (state !== 'open') return { ok: false, state: state };
 
   const device = device_(d.device);
@@ -284,7 +278,7 @@ function screen_(d) {
   const s = settings_();
   if (!d.key || d.key !== s['Welcome screen key']) return { ok: false, message: 'This welcome screen link is not valid.' };
   const rows = logRows_();
-  return { ok: true, title: s['Event title'], date: s['Event date'], code: s['Party code'], state: gate_(s, s['Party code']),
+  return { ok: true, title: s['Event title'], date: s['Event date'], state: gate_(s),
     count: rows.length, latest: rows.slice(-6).reverse().map(r => [r.name, r.office, r.no]) };
 }
 

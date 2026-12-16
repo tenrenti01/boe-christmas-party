@@ -77,7 +77,6 @@ label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
 .in{width:100%;height:54px;padding:0 16px;border:1.5px solid #CFC6AF;border-radius:14px;background:#fff;font-size:17px;transition:border-color .2s,box-shadow .2s}
 .in::placeholder{color:#76827B}
 .in:focus{outline:none;border-color:var(--pine-2);box-shadow:0 0 0 4px rgba(20,82,63,.16)}
-.in.code{height:68px;text-align:center;font-weight:800;font-size:30px;letter-spacing:.34em;text-indent:.34em;text-transform:uppercase}
 .sugg{list-style:none;margin:8px 0 0;padding:6px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh-s);display:grid;gap:2px;animation:rise .35s var(--ease) both}
 .sugg button{display:flex;gap:12px;align-items:center;width:100%;min-height:54px;text-align:left;border:0;background:none;border-radius:12px;padding:8px 10px;transition:background .2s}
 .sugg button:hover,.sugg .on button{background:var(--cream)}
@@ -155,8 +154,6 @@ label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
 #qr{width:min(27vw,39vh);aspect-ratio:1;margin:2vh auto;background:#fff}
 #qr img,#qr canvas{width:100%!important;height:100%!important;display:block;image-rendering:pixelated}
 .qrcard .adr{font-weight:700;font-size:clamp(15px,1.25vw,24px);word-break:break-all}
-.qrcard .cd{margin-top:.5vw;font-size:clamp(16px,1.35vw,25px);color:var(--muted)}
-.qrcard .cd b{color:var(--ruby);font-size:1.7em;letter-spacing:.14em;vertical-align:-.1em}
 .foot{grid-column:1/-1;display:flex;gap:18px;align-items:stretch;min-width:0}
 .count{flex:none;background:var(--ruby);color:#fff;border-radius:24px;box-shadow:var(--sh-s);padding:14px 28px;text-align:center}
 .count b{display:block;font-size:clamp(40px,4.2vw,76px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
@@ -190,17 +187,6 @@ label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
 
   <main class="stage" aria-live="polite">
     <section class="card" id="v-wait"><div class="wait"><div class="spin"></div><p id="waitText">Opening the guest list…</p></div></section>
-
-    <section class="card" id="v-code" hidden>
-      <h2>Enter the party code</h2>
-      <p class="lead">It's on the screen at the registration table. You can also scan the QR there.</p>
-      <form id="codeForm" class="field">
-        <label for="codeIn">Party code</label>
-        <input class="in code" id="codeIn" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false">
-        <div class="err" id="codeErr" hidden>That code isn't right. Check the screen and try again.</div>
-        <button class="btn" type="submit">Continue</button>
-      </form>
-    </section>
 
     <section class="card" id="v-closed" hidden><h2 id="closedTitle"></h2><p class="lead" id="closedText"></p><button class="btn alt" id="again">Check again</button></section>
 
@@ -274,7 +260,7 @@ label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
 <!-- Projector view -->
 <div class="screen" id="screen" hidden>
   <div><div data-parol></div><p class="org">Bureau of Equipment</p><h1 id="sT">Christmas Party 2026</h1><p class="big" id="sD"></p></div>
-  <div class="qrcard"><h2>Scan to check in</h2><div id="qr"></div><p class="adr" id="sA"></p><p class="cd">Party code <b id="sC"></b></p></div>
+  <div class="qrcard"><h2>Scan to check in</h2><div id="qr"></div><p class="adr" id="sA"></p></div>
   <div class="foot"><div class="count"><b id="sN">0</b><span>guests are here</span></div><div class="late" id="sL"></div></div>
 </div>
 
@@ -284,7 +270,6 @@ const API = '__API__';
 
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
-let CODE = (Q.get('k') || '').trim().toUpperCase();
 const SCREEN = Q.get('screen');
 const store = {
   get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
@@ -312,7 +297,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function call(body, tries = 5){
   for (let i = 0; i < tries; i++) {
     try {
-      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ device: DEVICE, phone: PHONE, code: CODE }, body)) });
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ device: DEVICE, phone: PHONE }, body)) });
       const j = await r.json();
       if (!j.busy) return j;
     } catch(e) {}
@@ -372,7 +357,7 @@ function confetti(){
 }
 
 /* ---------- helpers ---------- */
-const VIEWS = ['wait', 'code', 'closed', 'form', 'pass', 'err'];
+const VIEWS = ['wait', 'closed', 'form', 'pass', 'err'];
 function view(v){ VIEWS.forEach(n => $('v-' + n).hidden = n !== v); $('guest').classList.toggle('typing', v === 'form'); }
 function open(id){ $(id).classList.add('show'); const b = $(id).querySelector('.btn'); setTimeout(() => b && b.focus({ preventScroll: true }), 60); }
 function shut(id){ $(id).classList.remove('show'); }
@@ -396,13 +381,11 @@ async function boot(){
   NAMES = (j.names || []).map(n => ({ name: n[0], office: n[1], key: plain(n[0]).split(' ') }));
   ME = j.me;
   if (ME) return showPass(false);
-  if (j.state === 'code') { $('codeErr').hidden = !CODE; view('code'); if (!CODE) return; $('codeIn').value = ''; return; }
   if (j.state === 'early') { $('closedTitle').textContent = 'Check-in opens on ' + when; $('closedText').textContent = 'Come back to this page when you arrive at the party.'; return view('closed'); }
   if (j.state !== 'open') { $('closedTitle').textContent = 'Check-in is closed'; $('closedText').textContent = 'If you just arrived, please see the registration table.'; return view('closed'); }
   startForm();
 }
 $('again').onclick = $('retry').onclick = boot;
-$('codeForm').onsubmit = e => { e.preventDefault(); const c = $('codeIn').value.trim().toUpperCase(); if (c.length < 4) { $('codeErr').hidden = false; return; } CODE = c; try { history.replaceState(null, '', '?k=' + encodeURIComponent(c)); } catch(x){} boot(); };
 
 function startForm(){
   const c = $('conf'); if (c) c.remove();
@@ -511,9 +494,9 @@ async function projector(){
     try {
       const j = await call({ action: 'screen', key: SCREEN }, 2);
       if (!j.ok) { $('sA').textContent = j.message; return; }
-      $('sT').textContent = j.title; $('sD').textContent = niceDate(j.date); $('sC').textContent = j.code;
-      const base = location.origin + location.pathname.replace(/index\.html$/, ''), url = base + '?k=' + encodeURIComponent(j.code);
-      if (url !== shown) { shown = url; $('qr').innerHTML = ''; if (window.QRCode) new QRCode($('qr'), { text: url, width: 640, height: 640, colorDark: '#0C3A2D', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); $('sA').textContent = base.replace(/^https?:\/\//, '').replace(/\/$/, ''); }
+      $('sT').textContent = j.title; $('sD').textContent = niceDate(j.date);
+      const url = location.origin + location.pathname.replace(/index\.html$/, '');
+      if (url !== shown) { shown = url; $('qr').innerHTML = ''; if (window.QRCode) new QRCode($('qr'), { text: url, width: 640, height: 640, colorDark: '#0C3A2D', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); $('sA').textContent = url.replace(/^https?:\/\//, '').replace(/\/$/, ''); }
       const from = +$('sN').textContent || 0, t0 = performance.now();
       (function step(t){ const k = Math.min(1, Math.max(0, (t - t0) / 700)); $('sN').textContent = Math.round(from + (j.count - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); })(t0);
       const top = j.latest.slice(0, 3), sig = JSON.stringify(top);
