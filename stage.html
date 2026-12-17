@@ -172,6 +172,7 @@ body[data-kind=many] #gone{display:none}
 .ctl .a .fp{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px}
 .plist{flex:0 1 auto;min-height:64px;display:grid;grid-auto-rows:max-content;align-content:start;gap:6px;overflow:auto;padding:3px;margin:-3px;scrollbar-width:thin}
 .plist.off{pointer-events:none}
+.ctl.pz3 .big{display:flex;align-items:baseline;justify-content:center;gap:8px}.ctl.pz3 .big b{display:inline;font-size:clamp(30px,5vh,46px)}
 .prz{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;cursor:pointer;align-items:center;column-gap:8px;row-gap:1px;width:100%;padding:6px 11px 10px;border:1.5px solid var(--line);border-radius:13px;background:var(--cream);color:var(--ink);text-align:left;overflow:hidden;transition:background .35s var(--ease),border-color .35s,box-shadow .35s,opacity .35s}
 .prz b{font-weight:900;font-size:clamp(17px,2.4vh,22px);line-height:1.1;color:var(--ruby);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prz .by{grid-column:1/4;grid-row:2;min-width:0;font-weight:700;font-size:11.5px;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -900,6 +901,7 @@ function autoPrize(){                  // stay on a prize that still has winners
   PID = nx ? nx.id : '';
 }
 function renderPrizes(){
+  $('ctl').classList.toggle('pz3', PRIZES.length >= 3);
   const L = $('plist'), k = JSON.stringify([PRIZES.map(p => [p.id, p.label, p.from, p.qty]), PID, PRIZES.map(leftOf)]); L.hidden = !PRIZES.length;
   if (L.dataset.k === k) return;
   const moved = (JSON.parse(L.dataset.k || '[0,0]')[1]) !== PID, top = L.scrollTop; L.dataset.k = k; L.textContent = '';
