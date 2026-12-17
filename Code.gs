@@ -19,11 +19,17 @@
  * Nothing private is kept in this file. The private link and masterlist ID live in the "Settings" tab.
  */
 const TZ = 'Asia/Manila';
-const TAB = { SUMMARY: 'Summary', LOG: 'Attendance', FLAGS: 'Flags', LIST: 'Guest List', SET: 'Settings', PICS: 'Photos', WIN: 'Winners' };
+const TAB = { SUMMARY: 'Summary', LOG: 'Attendance', FLAGS: 'Flags', LIST: 'Guest List', SET: 'Settings', PICS: 'Photos', WIN: 'Winners', PRIZE: 'Prizes' };
 const LOG_HEAD = ['Guest No.', 'Timestamp', 'Time', 'Full Name', 'Office / Agency', 'Group', 'Entry', 'Phone', 'Device ID'];
 const FLAG_HEAD = ['Timestamp', 'Time', 'What happened', 'Logged by (phone owner)', 'Logged for (name tried)', 'Tries', 'Result', 'Phone', 'Device ID', 'Details'];
 const LIST_HEAD = ['Full Name', 'Office / Agency', 'Group'];
-const WIN_HEAD = ['No.', 'Timestamp', 'Time', 'Full Name', 'Office / Agency', 'Group', 'Prize', 'Result', 'Guest No.', 'Draw ID'];
+const WIN_HEAD = ['No.', 'Timestamp', 'Time', 'Full Name', 'Office / Agency', 'Group', 'Prize', 'Result', 'Guest No.', 'Draw ID', 'Given by', 'Prize ID'];
+const PRIZE_HEAD = ['ID', 'Prize', 'Given by', 'How many', 'Won so far', 'Left'];
+const PRIZE_SEED = [ // the first prizes announced; add more on the Prizes tab or with "Add prize" on the raffle screen
+  ['P1', '₱500', 'Concrete Master Inc. (c/o Mr. Cris Imperial)', 20],
+  ['P2', '₱1,000', 'Concrete Master Inc. (c/o Mr. Cris Imperial)', 10],
+  ['P3', '₱2,000', 'Director Ilao', 5]
+];
 const WON = 'Won', ABSENT = 'Not present';
 const BOE_DIVISIONS = ['Office of the Director', 'Equipment Planning Division', 'Equipment Operation and Maintenance Division', 'Floating Equipment Division'];
 const CREWS = ['LQ Janitorial', 'Security Services']; // counted on their own in the Summary
@@ -251,6 +257,7 @@ function doPost(e) {
     if (d.action === 'draw') return json_(draw_(d));
     if (d.action === 'absent') return json_(absent_(d));
     if (d.action === 'reset') return json_(reset_(d));
+    if (d.action === 'prize') return json_(addPrize_(d));
     return json_({ ok: false, message: 'Unknown request.' });
   } catch (err) {
     console.error(err);
@@ -405,14 +412,63 @@ function photos_(names, large) {
 function setupRaffle() {
   const ss = book_();
   winTab_(ss);
+  prizeTab_(ss);
   settingsTab_(ss);
+}
+
+/** Prizes tab: one row per prize. "Won so far" and "Left" fill in by themselves. */
+function prizeTab_(ss) {
+  const fresh = !ss.getSheetByName(TAB.PRIZE), sh = tab_(ss, TAB.PRIZE);
+  head_(sh, PRIZE_HEAD, '#8A5A00', [60, 160, 380, 100, 110, 80]);
+  sh.getRange(1, 1, 1, PRIZE_HEAD.length).setFontColor('#FFFFFF');
+  if (fresh || sh.getLastRow() < 2) sh.getRange(2, 1, PRIZE_SEED.length, 4).setValues(PRIZE_SEED);
+  sh.getRange('E1').setFormula('={"Won so far";ARRAYFORMULA(IF(A2:A="",,COUNTIFS(Winners!L2:L,A2:A,Winners!H2:H,"' + WON + '")))}');
+  sh.getRange('F1').setFormula('={"Left";ARRAYFORMULA(IF(A2:A="",,D2:D-E2:E))}');
+  sh.getRange('D2:F').setHorizontalAlignment('center');
+  sh.getRange('H1').setValue('Add a prize on a new row (leave ID blank; it fills in). The raffle screen picks it up within half a minute.').setFontColor('#5C6B63').setFontStyle('italic');
+  sh.setTabColor(GOLD);
+  return sh;
+}
+
+/** Every prize on the Prizes tab, in order. Rows typed without an ID get one. */
+function prizes_() {
+  const ss = book_(), sh = ss.getSheetByName(TAB.PRIZE) || prizeTab_(ss);
+  if (sh.getLastRow() < 2) return [];
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 4).getDisplayValues();
+  let top = rows.reduce((m, r) => Math.max(m, Number((/^P(\d+)$/.exec(r[0]) || [0, 0])[1])), 0);
+  const out = [];
+  rows.forEach((r, i) => {
+    const label = clean_(r[1]); if (!label) return;
+    let id = clean_(r[0]);
+    if (!id) { id = 'P' + (++top); sh.getRange(i + 2, 1).setValue(id); }
+    out.push({ id, label: label.slice(0, 40), from: clean_(r[2]).slice(0, 90), qty: Math.max(1, Math.min(500, Math.floor(Number(String(r[3]).replace(/[^\d.]/g, ''))) || 1)) });
+  });
+  return out;
+}
+const prizeRow_ = p => [p.id, p.label, p.from, p.qty];
+
+/** "Add prize" on the raffle screen. */
+function addPrize_(d) {
+  const s = settings_();
+  if (!host_(d, s)) return { ok: false, denied: true };
+  const label = clean_(d.label).slice(0, 40), from = clean_(d.from).slice(0, 90), qty = Math.max(1, Math.min(500, Math.floor(Number(d.qty)) || 1));
+  if (!label) return { ok: false, message: 'Type the prize first.' };
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return { ok: false, busy: true, message: 'The sheet is busy. Please try again.' };
+  try {
+    const list = prizes_(), id = 'P' + (list.reduce((m, p) => Math.max(m, Number((/^P(\d+)$/.exec(p.id) || [0, 0])[1])), 0) + 1);
+    const sh = book_().getSheetByName(TAB.PRIZE);
+    sh.getRange(Math.max(2, sh.getLastRow() + 1), 1, 1, 4).setValues([[id, label, from, qty]]);
+    SpreadsheetApp.flush();
+    return { ok: true, id, prizes: prizes_().map(prizeRow_) };
+  } finally { lock.releaseLock(); }
 }
 function winTab_(ss) {
   const sh = tab_(ss, TAB.WIN);
-  head_(sh, WIN_HEAD, RUBY, [60, 150, 90, 290, 300, 130, 260, 110, 85, 170]);
+  head_(sh, WIN_HEAD, RUBY, [60, 150, 90, 290, 300, 130, 150, 110, 85, 170, 330, 80]);
   sh.getRange('B2:B').setNumberFormat('yyyy-mm-dd hh:mm:ss');
   sh.getRange('H2:H').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList([WON, ABSENT], true).setAllowInvalid(true).build());
-  sh.getRange('L1').setValue('To put someone back in the draw, delete their row. "Not present" rows are not winners, but they stay out of later draws.')
+  sh.getRange('N1').setValue('To put someone back in the draw, delete their row. "Not present" rows are not winners, but they stay out of later draws.')
     .setFontColor('#5C6B63').setFontStyle('italic');
   sh.setTabColor(GOLD);
   return sh;
@@ -433,7 +489,7 @@ function winRows_() {
   const sh = book_().getSheetByName(TAB.WIN);
   if (!sh || sh.getLastRow() < 2) return [];
   return sh.getRange(2, 1, sh.getLastRow() - 1, WIN_HEAD.length).getDisplayValues()
-    .map((r, i) => ({ row: i + 2, no: Number(r[0]) || 0, time: r[2], name: r[3], office: r[4], group: r[5], prize: r[6], result: r[7], guest: r[8], draw: r[9] }))
+    .map((r, i) => ({ row: i + 2, no: Number(r[0]) || 0, time: r[2], name: r[3], office: r[4], group: r[5], prize: r[6], result: r[7], guest: r[8], draw: r[9], from: r[10], pid: r[11] }))
     .filter(r => r.name);
 }
 
@@ -451,7 +507,7 @@ function pool_(s, taken, everyone) {
   (taken || []).forEach(n => { out[norm_(n)] = 1; });
   return people.filter(p => !out[norm_(p.name)]).map(p => { p.pic = pic[norm_(p.name)] ? 1 : 0; return p; });
 }
-function winner_(w, pic) { return [w.no, w.name, w.office, w.group, w.prize, w.time, pic[norm_(w.name)] ? 1 : 0, w.guest || '']; }
+function winner_(w, pic) { return [w.no, w.name, w.office, w.group, w.prize, w.time, pic[norm_(w.name)] ? 1 : 0, w.guest || '', w.from || '', w.pid || '']; }
 
 /** What the raffle screen shows when it opens: who is still in the draw, and the winners so far. */
 function raffle_(d) {
@@ -463,7 +519,7 @@ function raffle_(d) {
   const out = { ok: true, title: s['Event title'], date: s['Event date'], source: /LIST/i.test(s['Raffle pool'] || '') ? 'list' : 'in',
     pool: pool_(s, wins.map(w => w.name)).map(person),
     winners: wins.filter(w => w.result !== ABSENT).map(w => winner_(w, pic)),
-    absent: wins.filter(w => w.result === ABSENT).length, here: logRows_().length };
+    absent: wins.filter(w => w.result === ABSENT).length, here: logRows_().length, prizes: prizes_().map(prizeRow_) };
   if (d.rehearse) out.everyone = pool_(s, [], true).map(person);
   return out;
 }
@@ -475,8 +531,14 @@ function raffle_(d) {
 function draw_(d) {
   const s = settings_();
   if (!host_(d, s)) return { ok: false, denied: true };
-  const n = Math.max(1, Math.min(10, Math.floor(Number(d.n)) || 1));
-  const prize = clean_(d.prize).slice(0, 80), id = device_(d.id) || 'D' + Date.now();
+  let n = Math.max(1, Math.min(10, Math.floor(Number(d.n)) || 1));
+  const id = device_(d.id) || 'D' + Date.now(), pid = clean_(d.pid);
+  let prize = clean_(d.prize).slice(0, 80), from = clean_(d.from).slice(0, 90), P = null;
+  if (pid) {
+    P = prizes_().filter(p => p.id === pid)[0];
+    if (!P) return { ok: false, message: 'That prize is no longer on the Prizes tab.' };
+    prize = P.label; from = P.from;
+  }
   const only = Array.isArray(d.groups) && d.groups.length ? d.groups.map(clean_) : null;
   const choose = pool => {
     const from = only ? pool.filter(p => only.indexOf(p.group) >= 0) : pool.slice(), picks = [];
@@ -486,11 +548,12 @@ function draw_(d) {
   const time = Utilities.formatDate(new Date(), TZ, 'h:mm a');
 
   if (d.rehearse) {
+    if (P) { const left = Math.floor(Number(d.left)); if (left >= 0) n = Math.min(n, left); if (n < 1) return { ok: false, gone: true, message: 'All ' + P.label + ' prizes have been given out.' }; }
     const skip = (Array.isArray(d.skip) ? d.skip : []).slice(0, 600).map(clean_);
     const pool = pool_(s, skip, true), picks = choose(pool);
     if (!picks.length) return { ok: false, empty: true, message: 'No one is left in the draw.' };
     return { ok: true, rehearse: true, left: pool.length - picks.length,
-      winners: picks.map((p, i) => [skip.length + i + 1, p.name, p.office, p.group, prize, time, p.pic, p.no || '']) };
+      winners: picks.map((p, i) => [skip.length + i + 1, p.name, p.office, p.group, prize, time, p.pic, p.no || '', from, pid]) };
   }
 
   const lock = LockService.getScriptLock();
@@ -501,11 +564,16 @@ function draw_(d) {
     const pool = pool_(s, wins.map(w => w.name));
     const same = wins.filter(w => w.draw === id); // the same request arriving twice must not draw twice
     if (same.length) return { ok: true, again: true, left: pool.length, winners: same.map(w => winner_(w, pic)) };
+    if (P) {                             // never give out more of a prize than there is
+      const left = P.qty - wins.filter(w => w.pid === P.id && w.result !== ABSENT).length;
+      if (left < 1) return { ok: false, gone: true, message: 'All ' + P.label + ' prizes have been given out.' };
+      n = Math.min(n, left);
+    }
     const picks = choose(pool);
     if (!picks.length) return { ok: false, empty: true, message: 'No one is left in the draw.' };
     const sh = book_().getSheetByName(TAB.WIN) || winTab_(book_()), now = new Date();
     let no = wins.reduce((m, w) => Math.max(m, w.no), 0);
-    const saved = picks.map(p => { sh.appendRow([++no, now, "'" + time, p.name, p.office, p.group, prize, WON, p.no || '', id]); return [no, p.name, p.office, p.group, prize, time, p.pic, p.no || '']; });
+    const saved = picks.map(p => { sh.appendRow([++no, now, "'" + time, p.name, p.office, p.group, prize, WON, p.no || '', id, from, pid]); return [no, p.name, p.office, p.group, prize, time, p.pic, p.no || '', from, pid]; });
     SpreadsheetApp.flush();
     return { ok: true, left: pool.length - picks.length, winners: saved };
   } finally { lock.releaseLock(); }
@@ -539,7 +607,7 @@ function absent_(d) {
     if (!w) return { ok: false, message: 'That name is not on the winners list.' };
     book_().getSheetByName(TAB.WIN).getRange(w.row, 8).setValue(ABSENT);
     SpreadsheetApp.flush();
-    return { ok: true, name: w.name, prize: w.prize };
+    return { ok: true, name: w.name, prize: w.prize, pid: w.pid };
   } finally { lock.releaseLock(); }
 }
 

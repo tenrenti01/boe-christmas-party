@@ -111,11 +111,14 @@ h1,h2,p,ol{margin:0;padding:0}
 .stage{grid-column:1;grid-row:2;position:relative;min-height:0;animation:rise 1s .1s var(--ease) both}
 .show{position:relative;width:100%;height:100%;min-height:0}
 .box{position:absolute;top:0;left:0;width:100%;height:100%;display:block;touch-action:none;transition:opacity .6s var(--ease),transform .6s var(--ease)}
-.pline{position:absolute;z-index:2;top:0;left:0;display:inline-flex;align-items:center;gap:10px;max-width:46%;padding:8px 20px 8px 10px;border-radius:999px;background:linear-gradient(180deg,#C91C35,var(--ruby));color:#fff;font-weight:800;font-size:clamp(15px,2.4vh,24px);box-shadow:var(--sh-s);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.pline{position:absolute;z-index:2;top:0;left:0;display:inline-flex;align-items:center;gap:10px;max-width:50%;padding:8px 20px 8px 10px;border-radius:999px;background:linear-gradient(180deg,#C91C35,var(--ruby));color:#fff;font-weight:800;font-size:clamp(15px,2.4vh,24px);box-shadow:var(--sh-s);transition:opacity .5s var(--ease),transform .5s var(--ease)}
 .pline.none{opacity:0;transform:translateY(8px)}
 .pline i{flex:none;width:1.75em;height:1.75em;border-radius:50%;background:#fff;display:grid;place-items:center}
 .pline svg{width:1.05em;height:1.05em;fill:none;stroke:var(--ruby);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.pline span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pline .pt{display:grid;min-width:0;line-height:1.15}
+.pline .pt b,.pline .pt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pline .pt small{font-weight:700;font-size:.62em;opacity:.95}
+.pline .pt small[hidden]{display:none}
 .now{position:absolute;z-index:2;left:0;right:0;bottom:0;margin:0;font:700 clamp(15px,2.2vh,21px)/1.3 "Nunito Sans",system-ui,sans-serif;color:var(--mint);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:opacity .5s var(--ease)}
 .now b{color:var(--gold);font-weight:900}
 
@@ -128,6 +131,10 @@ body[data-state=show] .box,body[data-state=show] .now,body[data-state=show] .pli
 .ribbon{position:relative;z-index:1;max-width:100%;padding:7px 22px;border-radius:999px;background:linear-gradient(180deg,#C91C35,var(--ruby));box-shadow:0 0 0 2.5px var(--gold),var(--sh-s);color:#fff;font-weight:900;font-size:clamp(15px,2.5vh,26px);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #wFace{margin-top:calc(clamp(120px,25vh,260px)*.38);line-height:0}
 .wname{max-width:100%;font:400 clamp(34px,7.6vh,88px)/1.04 "Berkshire Swash",Georgia,serif;color:#FFE9A8;text-shadow:0 0 24px rgba(255,196,84,.6),0 2px 0 rgba(120,70,0,.6);overflow-wrap:anywhere}
+.wby{font-weight:800;font-size:clamp(14px,2.2vh,22px);color:var(--gold);letter-spacing:.01em;text-shadow:0 1px 8px rgba(4,20,14,.7)}
+.wby[hidden]{display:none}
+.ghead{position:absolute;z-index:2;top:0;left:0;right:0;display:grid;justify-items:center;gap:6px;pointer-events:none}
+.ghead[hidden]{display:none}
 .woff{font-weight:700;font-size:clamp(15px,2.5vh,25px);color:var(--cream);text-shadow:0 1px 8px rgba(4,20,14,.7)}
 
 .grid{display:grid;width:100%;height:100%;gap:clamp(8px,1.6vh,18px) clamp(8px,1vw,18px);justify-content:center;align-content:center;grid-template-columns:repeat(var(--cols,5),minmax(0,clamp(120px,15.5vw,250px)));grid-auto-rows:minmax(0,clamp(150px,34vh,300px))}
@@ -157,8 +164,26 @@ body[data-state=show] .ctl .a{opacity:0;visibility:hidden;transform:translateY(-
 body[data-state=show] .ctl .b{opacity:1;visibility:visible;transform:none}
 body[data-kind=many] #gone{display:none}
 .big{text-align:center;line-height:1.1}
-.big b{display:block;font-weight:900;font-size:clamp(40px,7.5vh,76px);line-height:1;color:var(--ruby)}
+.big b{display:block;font-weight:900;font-size:clamp(34px,6.2vh,76px);line-height:1;color:var(--ruby)}
 .big span{font-weight:800;font-size:14px;color:var(--muted)}
+@media (max-height:860px){.big{display:flex;align-items:baseline;justify-content:center;gap:8px}.big b{display:inline;font-size:clamp(30px,5vh,42px)}.ctl .a{gap:9px}.ctl .seg{height:40px}.ctl .f select{height:40px}.ctl .btn{height:50px;font-size:19px}}
+.ctl .a{min-height:0}.ctl .a>*{flex:none}
+.ctl .a .fp{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px}
+.plist{flex:0 1 auto;min-height:64px;display:grid;grid-auto-rows:max-content;align-content:start;gap:6px;overflow:auto;padding:3px;margin:-3px;scrollbar-width:thin}
+.plist.off{pointer-events:none}
+.prz{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;row-gap:1px;width:100%;padding:6px 11px 10px;border:1.5px solid var(--line);border-radius:13px;background:var(--cream);color:var(--ink);text-align:left;overflow:hidden;transition:background .35s var(--ease),border-color .35s,box-shadow .35s,opacity .35s}
+.prz b{font-weight:900;font-size:clamp(17px,2.4vh,22px);line-height:1.1;color:var(--ruby);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prz .by{grid-column:1/3;grid-row:2;min-width:0;font-weight:700;font-size:11.5px;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prz .by:empty{display:none}
+.prz em{font-style:normal;font-weight:900;font-size:11.5px;white-space:nowrap;padding:3px 8px;border-radius:999px;background:#fff;color:var(--pine);box-shadow:inset 0 0 0 1.2px var(--line)}
+.prz .bar{position:absolute;left:11px;right:11px;bottom:4px;height:3px;border-radius:3px;background:rgba(12,58,45,.12);overflow:hidden}
+.prz .bar i{display:block;height:100%;width:0;border-radius:3px;background:var(--gold);transition:width .8s var(--ease)}
+.prz.on{background:linear-gradient(160deg,#17604A,var(--pine));border-color:var(--pine);box-shadow:0 0 0 2.5px var(--gold),var(--sh-s);color:#fff}
+.prz.on b{color:var(--gold)}.prz.on .by{color:rgba(255,249,236,.86)}.prz.on em{background:var(--gold);color:#3A2600;box-shadow:none}.prz.on .bar{background:rgba(255,255,255,.2)}
+.prz.done{opacity:.55}.prz.done em{background:transparent;color:var(--muted)}
+.addp{height:36px;border:1.5px dashed rgba(12,58,45,.35);border-radius:12px;background:transparent;color:var(--pine);font-weight:800;font-size:14px;transition:background .3s,border-color .3s}
+.addp:hover{background:var(--cream);border-color:var(--pine)}
+.sheet .pf{display:grid;gap:4px;margin-top:12px}.sheet .pf span{font-weight:800;font-size:12.5px;color:var(--muted)}.sheet .pf input{margin-top:0}
 .f{display:grid;gap:5px;min-width:0}
 .f>span{font-weight:800;font-size:12.5px;color:var(--muted);white-space:nowrap}
 .f input,.f select{height:46px;min-width:0;width:100%;padding:0 14px;border:1.5px solid var(--line);border-radius:13px;background:var(--cream);font-weight:700;color:var(--ink);transition:border-color .3s,box-shadow .3s}
@@ -256,7 +281,7 @@ body[data-kind=many] #gone{display:none}
   <main class="stage" id="stage" hidden>
     <div class="show" id="show">
       <canvas class="box" id="box" aria-label="Gift box holding every name in the draw"></canvas>
-      <p class="pline none" id="pline"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1.500-4-6-4-5-1 .5 1.300 3 1 5 1zm0 0c1.500-4 6-4 5-1-.5 1.300-3 1-5 1z"/></svg></i><span id="ptext"></span></p>
+      <p class="pline none" id="pline"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1.500-4-6-4-5-1 .5 1.300 3 1 5 1zm0 0c1.500-4 6-4 5-1-.5 1.300-3 1-5 1z"/></svg></i><span class="pt"><b id="ptext"></b><small id="pby" hidden></small></span></p>
       <p class="now" id="now"></p>
       <section class="reveal" id="reveal" aria-live="polite">
         <div class="spot" id="spot" hidden>
@@ -265,7 +290,9 @@ body[data-kind=many] #gone{display:none}
           <div id="wFace"></div>
           <h2 class="wname" id="wName"></h2>
           <p class="woff" id="wOff"></p>
+          <p class="wby" id="wBy" hidden></p>
         </div>
+        <div class="ghead" id="gHead" hidden><p class="ribbon" id="gRib"></p><p class="wby" id="gBy" hidden></p></div>
         <div class="grid" id="grid" hidden></div>
       </section>
     </div>
@@ -274,7 +301,7 @@ body[data-kind=many] #gone{display:none}
   <aside class="ctl" id="ctl" hidden>
     <form class="a" id="fa" autocomplete="off">
       <div class="big"><b id="nPool">0</b><span id="lPool">in the draw</span></div>
-      <label class="f"><span>Prize (optional)</span><input id="prize" maxlength="80" placeholder="For example: Rice cooker"></label>
+      <div class="f fp"><span>Prize</span><div class="plist" id="plist" role="radiogroup" aria-label="Prize"></div><button class="addp" id="addp" type="button">+ Add prize</button></div>
       <div class="f"><span>How many winners</span><div class="seg" id="many" role="group" aria-label="How many winners"><button type="button" class="on" data-n="1">1</button><button type="button" data-n="3">3</button><button type="button" data-n="5">5</button><button type="button" data-n="10">10</button></div></div>
       <label class="f"><span>Who can win</span><select id="who"><option value="all">Everyone</option><option value="boe">BOE employees</option><option value="lq">LQ Janitorial</option><option value="sg">Security Services</option><option value="guest">Guests</option><option value="staff">Everyone except guests</option></select></label>
       <button class="btn" id="draw" type="submit">Draw</button>
@@ -300,6 +327,7 @@ body[data-kind=many] #gone{display:none}
 <div class="rehbar" id="rehbar" hidden>Rehearsal: nothing is saved</div>
 <div class="rehbar" id="demobar" hidden>Demo with made-up names. Nothing is saved.</div>
 <div class="veil" id="rv" hidden><form class="sheet" id="rf" autocomplete="off"><h2>Start the raffle over?</h2><p>This clears every winner in the sheet, and everyone who checked in goes back in the box.</p><input type="password" id="rpw" aria-label="Reset password" placeholder="Reset password" autocomplete="off"><p class="bad" id="rbad" hidden>Enter the reset password.</p><div class="two"><button class="btn alt" id="rno" type="button">Cancel</button><button class="btn" type="submit">Reset</button></div></form></div>
+<div class="veil" id="pv" hidden><form class="sheet" id="pf" autocomplete="off"><h2>Add a prize</h2><p>It is saved on the Prizes tab of the sheet.</p><label class="pf"><span>Prize</span><input id="pLabel" maxlength="40" placeholder="For example: 3000 or Rice cooker"></label><label class="pf"><span>Given by</span><input id="pFrom" maxlength="90" placeholder="For example: Asst. Dir. Tolentino"></label><label class="pf"><span>How many winners</span><input id="pQty" type="number" min="1" max="500" value="1" inputmode="numeric"></label><p class="bad" id="pbad" hidden>Type the prize first.</p><div class="two"><button class="btn alt" id="pno" type="button">Cancel</button><button class="btn" type="submit">Add</button></div></form></div>
 <div class="toast" id="toast" role="status"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v6M12 17h.01"/></svg></i><span id="toastText"></span></div>
 
 <script>
@@ -353,18 +381,22 @@ const demo = (() => {
     return c.toDataURL('image/jpeg', .85);
   }
   const time = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const pz = [['P1', '₱500', 'Concrete Master Inc. (c/o Mr. Cris Imperial)', 20], ['P2', '₱1,000', 'Concrete Master Inc. (c/o Mr. Cris Imperial)', 10], ['P3', '₱2,000', 'Director Ilao', 5]];
   return async b => {
     await sleep(350 + Math.random() * 500);
     if (b.action === 'album') { const f = {}; people.forEach(p => { if (p[3]) f[p[0]] = avatar(p[0], 96); }); return { ok: true, faces: f }; }
     if (b.action === 'faces') { const f = {}; (b.names || []).forEach(n => { const p = people.find(x => x[0] === n); if (p && p[3]) f[n] = avatar(n, 320); }); return { ok: true, faces: f }; }
-    if (b.action === 'raffle') return { ok: true, title: 'Christmas Party 2026', date: '2026-12-17', source: 'in', pool: people.filter(p => !out.has(p[0])), winners: won.slice(), absent: 0, here: people.length, everyone: b.rehearse ? people.slice() : undefined };
+    if (b.action === 'raffle') return { ok: true, prizes: pz.slice(), title: 'Christmas Party 2026', date: '2026-12-17', source: 'in', pool: people.filter(p => !out.has(p[0])), winners: won.slice(), absent: 0, here: people.length, everyone: b.rehearse ? people.slice() : undefined };
     if (b.action === 'absent') { const i = won.findIndex(w => w[1] === b.name); if (i >= 0) won.splice(i, 1); return { ok: true }; }
     if (b.action === 'reset') { if (String(b.pass) !== '1') return { ok: false, wrong: true }; out.clear(); won.length = 0; return { ok: true }; }
+    if (b.action === 'prize') { const id = 'P' + (pz.length + 1); pz.push([id, b.label, b.from || '', +b.qty || 1]); return { ok: true, id, prizes: pz.slice() }; }
     if (b.action === 'draw') {
+      const P = b.pid && pz.find(x => x[0] === b.pid); let n = b.n || 1;
+      if (P) { const left = b.rehearse ? +b.left : P[3] - won.filter(w => w[9] === P[0]).length; if (left < 1) return { ok: false, gone: true, message: 'All ' + P[1] + ' prizes have been given out.' }; n = Math.min(n, left); }
       const skip = b.rehearse ? new Set(b.skip || []) : out, picks = []; let pool = people.filter(p => !skip.has(p[0])); if (b.groups) pool = pool.filter(p => b.groups.indexOf(p[2]) >= 0);
-      while (picks.length < (b.n || 1) && pool.length) picks.push(pool.splice(Math.random() * pool.length | 0, 1)[0]);
+      while (picks.length < n && pool.length) picks.push(pool.splice(Math.random() * pool.length | 0, 1)[0]);
       if (!picks.length) return { ok: false, empty: true };
-      const ws = picks.map(p => [++no, p[0], p[1], p[2], b.prize || '', time(), p[3], p[4]]); if (!b.rehearse) ws.forEach(w => { out.add(w[1]); won.push(w); });
+      const ws = picks.map(p => [++no, p[0], p[1], p[2], P ? P[1] : b.prize || '', time(), p[3], p[4], P ? P[2] : '', P ? P[0] : '']); if (!b.rehearse) ws.forEach(w => { out.add(w[1]); won.push(w); });
       return { ok: true, winners: ws, left: pool.length };
     }
     return { ok: false };
@@ -515,7 +547,7 @@ const box = window.box = (() => {
   const COLS = ['#D5273F', '#1F6FD1', '#2AA27A', '#E0A21B', '#E8742F', '#7B4BC4', '#2B2B33', '#0FA3B1', '#C2185B', '#5D8C1E'];
   let W = 0, H = 0, D = 1, B = null, R = 14, SR = 0, balls = [], people = [], mode = 'idle', last = 0, rattle = 0, hover = null;
   let m0 = 0, tilt = 0, shiftX = 0, lift = 0, blowE = 0, air = [], puffed = 0;
-  const SHAKE = 1.5, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SHAKE = 2.2, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let back = null, front = null, E = { x: 0, y: 0 }, K = { x: 0, y: 0 }, U = { x: 0, y: 0 };
   const IMG = new Map();
   const GLOW = (() => { const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d'), r = x.createRadialGradient(48, 48, 0, 48, 48, 48); r.addColorStop(0, 'rgba(255,233,168,1)'); r.addColorStop(.45, 'rgba(243,185,63,.55)'); r.addColorStop(1, 'rgba(243,185,63,0)'); x.fillStyle = r; x.fillRect(0, 0, 96, 96); return c; })();
@@ -809,38 +841,106 @@ const box = window.box = (() => {
 /* ---------- what the screen knows ---------- */
 const GROUPS = { all: null, boe: ['BOE'], lq: ['LQ Janitorial'], sg: ['Security Services'], guest: ['Guest'], staff: ['BOE', 'LQ Janitorial', 'Security Services'] };
 const person = a => ({ name: a[0], office: a[1], group: a[2], pic: a[3], no: a[4] });
-const winner = a => ({ no: a[0], name: a[1], office: a[2], group: a[3], prize: a[4], time: a[5], pic: a[6], guest: a[7] });
+const winner = a => ({ no: a[0], name: a[1], office: a[2], group: a[3], prize: a[4], time: a[5], pic: a[6], guest: a[7], from: a[8] || '', pid: a[9] || '' });
+const prizeObj = a => ({ id: a[0], label: a[1], from: a[2] || '', qty: Math.max(1, +a[3] || 1) });
 let POOL = [], ALL = [], WIN = [], REH = false, REHWIN = [], REHOUT = [], SRC = 'in', YEAR = '2026', HERE = 0;
 let STATE = 'load', KIND = 'one', BUSY = false, MANY = 1, PENDING = [], CARDS = [], sig = '';
+let PRIZES = [], PID = null;          // PID null: not picked yet, '': no prize
 const winners = () => REH ? REHWIN : WIN;
 function eligible(){
   const out = REH ? REHOUT : PENDING.map(w => w.name), src = (REH ? ALL : POOL).filter(p => out.indexOf(p.name) < 0), g = GROUPS[$('who').value];
   return g ? src.filter(p => g.indexOf(p.group) >= 0) : src;
 }
-function setState(s){ STATE = s; document.body.dataset.state = s; const busy = s !== 'idle'; $('draw').disabled = busy || !eligible().length; $('draw').textContent = s === 'spin' ? 'Drawing…' : 'Draw'; ['prize', 'who'].forEach(id => { $(id).disabled = busy; }); [...$('many').children].forEach(b => { b.disabled = busy; }); $('reh').disabled = busy; $('rst').disabled = s === 'spin'; }
+function setState(s){ STATE = s; document.body.dataset.state = s; const busy = s !== 'idle'; $('draw').disabled = busy || !eligible().length; $('draw').textContent = s === 'spin' ? 'Drawing…' : 'Draw'; $('who').disabled = busy; $('addp').disabled = busy; $('plist').classList.toggle('off', busy); [...$('many').children].forEach(b => { b.disabled = busy; }); $('reh').disabled = busy; $('rst').disabled = s === 'spin'; }
 function toast(t){ $('toastText').textContent = t; $('toast').classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').classList.remove('on'), 6000); }
 function counts(){
   const n = eligible().length, list = winners();
   $('nPool').textContent = n; $('lPool').textContent = REH ? 'in the rehearsal' : 'in the draw'; $('dockN').textContent = list.length; $('none').hidden = !!list.length;
   if (STATE === 'idle') $('draw').disabled = !n;
+  prizes();
   let t = '';
   if (REH) t = 'Rehearsal uses the whole guest list (' + ALL.length + ' names). Nothing is saved.';
   else if (!n && !POOL.length) t = WIN.length ? 'Everyone in the draw has won. No one is left.' : 'No one is in the draw yet. Guests join it when they check in. Turn on Rehearsal to try it with the whole guest list.';
   else if (!n) t = 'No one in this group is left in the draw.';
   else if (SRC === 'list') t = 'Drawing from the whole Guest List, including people who have not checked in.';
+  else if (PRIZES.length && PID === '' && !PRIZES.some(p => leftOf(p))) t = 'Every listed prize has been given out. Add a prize to keep drawing.';
   else if (HERE < 8) t = 'Only ' + HERE + ' checked in so far. Turn on Rehearsal to try it with the whole guest list.';
   $('tip').textContent = t; $('tip').hidden = !t;
   if (STATE === 'idle') hint(n);
 }
 function hint(n){ const el = $('now'); el.textContent = ''; if (!n) return; const b = document.createElement('b'); b.textContent = n; el.append(b, (n === 1 ? ' name' : ' names') + ' in the box. Press Draw or the D key.'); }
 function swapReel(){ box.setPeople(eligible()); }   // balls leave or drop into the box to match the list
-function prizeLine(){ const p = $('prize').value.trim(); $('ptext').textContent = p; $('pline').classList.toggle('none', !p); }
+function prizeLine(){ const p = prizeOf(PID); $('ptext').textContent = p ? p.label : ''; $('pby').textContent = p && p.from ? 'Courtesy of ' + p.from : ''; $('pby').hidden = !(p && p.from); $('pline').classList.toggle('none', !p); }
+
+/* ---------- prizes ---------- */
+const prizeOf = id => PRIZES.find(p => p.id === id) || null;
+function wonOf(id){ const list = winners(); return list.filter(w => w.pid === id).length + PENDING.filter(w => w.pid === id && list.indexOf(w) < 0).length; }
+const leftOf = p => Math.max(0, p.qty - wonOf(p.id));
+function autoPrize(){                  // stay on a prize that still has winners to give; when one runs out, move to the next
+  if (PID === '' || !PRIZES.length) return;
+  const cur = prizeOf(PID); if (cur && leftOf(cur)) return;
+  const i = cur ? PRIZES.indexOf(cur) : -1, nx = PRIZES.slice(i + 1).concat(PRIZES.slice(0, i + 1)).find(p => leftOf(p) > 0);
+  PID = nx ? nx.id : '';
+}
+function renderPrizes(){
+  const L = $('plist'), k = JSON.stringify([PRIZES, PID, PRIZES.map(leftOf)]); L.hidden = !PRIZES.length;
+  if (L.dataset.k === k) return;
+  const moved = (JSON.parse(L.dataset.k || '[0,0]')[1]) !== PID, top = L.scrollTop; L.dataset.k = k; L.textContent = '';
+  PRIZES.forEach(p => {
+    const left = leftOf(p), b = document.createElement('button');
+    b.type = 'button'; b.className = 'prz' + (p.id === PID ? ' on' : '') + (left ? '' : ' done'); b.dataset.id = p.id; b.disabled = !left;
+    b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', p.id === PID ? 'true' : 'false');
+    b.innerHTML = '<b></b><span class="by"></span><em></em><i class="bar"><i></i></i>';
+    b.querySelector('b').textContent = p.label; b.querySelector('.by').textContent = p.from;
+    b.querySelector('em').textContent = left ? left + ' of ' + p.qty + ' left' : 'All given';
+    b.querySelector('.bar i').style.width = (100 * (p.qty - left) / p.qty).toFixed(1) + '%';
+    L.appendChild(b);
+  });
+  L.scrollTop = top;
+  const on = L.querySelector('.on');
+  if (on && moved) { const a = on.offsetTop - L.offsetTop, z = a + on.offsetHeight; if (a < L.scrollTop) L.scrollTop = a - 4; else if (z > L.scrollTop + L.clientHeight) L.scrollTop = z - L.clientHeight + 4; }
+}
+function manyOpts(){                   // 1, 3, 5, 10, never more than the prize has left
+  const p = prizeOf(PID), n = Math.min(10, p ? leftOf(p) : 10);
+  let o = [1, 3, 5, 10].filter(x => x <= n); if (n > 0 && o.indexOf(n) < 0) o.push(n); o.sort((a, b) => a - b); if (!o.length) o = [1];
+  if (o.indexOf(MANY) < 0) MANY = o.filter(x => x <= MANY).pop() || o[0];
+  const seg = $('many'), k = o.join(',');
+  if (seg.dataset.o !== k) { seg.dataset.o = k; seg.textContent = ''; o.forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.dataset.n = x; b.textContent = x; seg.appendChild(b); }); }
+  [...seg.children].forEach(b => { b.classList.toggle('on', +b.dataset.n === MANY); b.disabled = STATE !== 'idle'; });
+}
+function prizes(){ autoPrize(); renderPrizes(); manyOpts(); prizeLine(); }
+function askPrize(){
+  return new Promise(done => {
+    const v = $('pv'), f = $('pf'), a = $('pLabel'), b = $('pFrom'), q = $('pQty'); a.value = ''; b.value = ''; q.value = '1'; $('pbad').hidden = true;
+    v.hidden = false; requestAnimationFrame(() => v.classList.add('on')); setTimeout(() => a.focus(), 60);
+    const end = val => { v.classList.remove('on'); setTimeout(() => { v.hidden = true; }, 300); f.onsubmit = null; $('pno').onclick = null; done(val); };
+    f.onsubmit = e => {
+      e.preventDefault(); let label = a.value.trim().replace(/\s+/g, ' ');
+      if (!label) { $('pbad').hidden = false; return; }
+      const m = /^(?:₱|php|p)?\s*([\d,]+(?:\.\d+)?)$/i.exec(label);         // 3000 or P3000 becomes ₱3,000
+      if (m) { const x = Number(m[1].replace(/,/g, '')); if (x > 0) label = '₱' + x.toLocaleString('en-PH', { maximumFractionDigits: 2 }); }
+      end({ label, from: b.value.trim().replace(/\s+/g, ' '), qty: Math.max(1, Math.min(500, Math.floor(+q.value) || 1)) });
+    };
+    $('pno').onclick = () => end(null);
+    v.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); end(null); } };
+  });
+}
+async function addPrize(){
+  if (BUSY || STATE !== 'idle') return;
+  const v = await askPrize(); if (!v) return;
+  BUSY = true; let j = null;
+  try { j = await call({ action: 'prize', label: v.label, from: v.from, qty: v.qty }, 3); } catch (e) {}
+  BUSY = false;
+  if (!j || !j.ok) return toast((j && j.message) || 'Could not reach the sheet. The prize was not added.');
+  PRIZES = j.prizes.map(prizeObj); PID = j.id; sig = ''; counts();
+  toast(v.label + (v.from ? ' from ' + v.from : '') + ' added: ' + v.qty + (v.qty === 1 ? ' winner.' : ' winners.'));
+}
 
 /* ---------- winners dock ---------- */
 function dockItem(w, rank){
   const li = document.createElement('li'); li.className = 'wi'; li.innerHTML = '<span class="rank"></span><div class="wt"><b></b><span class="pz"></span><small></small></div>';
   li.firstChild.textContent = rank; li.insertBefore(face(w.name), li.lastChild);
-  li.querySelector('b').textContent = fullName(w.name); li.querySelector('.pz').textContent = w.prize || ''; li.querySelector('.pz').hidden = !w.prize; li.querySelector('small').textContent = w.office || '';
+  li.querySelector('b').textContent = fullName(w.name); li.querySelector('.pz').textContent = w.prize || ''; li.querySelector('.pz').hidden = !w.prize; if (w.from) li.title = (w.prize || 'Prize') + ', courtesy of ' + w.from; li.querySelector('small').textContent = w.office || '';
   return li;
 }
 function renderDock(){ const ol = $('dockList'), list = winners(); ol.textContent = ''; list.forEach((w, i) => ol.appendChild(dockItem(w, list.length - i))); }
@@ -868,7 +968,7 @@ function dockAll(pairs){               // pairs: [winner, the face on stage]
 /* ---------- showing winners: Santa hats go only on winners ---------- */
 function prepOne(w){
   KIND = document.body.dataset.kind = 'one';
-  $('wRib').textContent = w.prize || 'Winner'; const h = $('wFace'); h.textContent = ''; h.appendChild(face(w.name, 'huge', true));
+  $('wRib').textContent = w.prize || 'Winner'; $('wBy').textContent = w.from ? 'Courtesy of ' + w.from : ''; $('wBy').hidden = !w.from; $('gHead').hidden = true; const h = $('wFace'); h.textContent = ''; h.appendChild(face(w.name, 'huge', true));
   $('wName').textContent = fullName(w.name);
   $('wOff').textContent = [w.office, w.guest ? 'Guest No. ' + String(w.guest).padStart(3, '0') : ''].filter(Boolean).join('  ·  ');
   $('grid').hidden = true; $('spot').hidden = false;
@@ -906,6 +1006,7 @@ async function showMany(ws){
   const g = $('grid'); g.textContent = ''; CARDS = ws.map(mcard);
   g.style.setProperty('--cols', ws.length <= 5 ? ws.length : Math.ceil(ws.length / 2)); g.dataset.rows = ws.length > 5 ? '2' : '1';
   CARDS.forEach((c, i) => { c.el.style.animationDelay = i * 70 + 'ms'; g.appendChild(c.el); });
+  const w0 = ws[0] || {}; $('gRib').textContent = w0.prize ? w0.prize + '  ·  ' + ws.length + ' winners' : ws.length + ' winners'; $('gBy').textContent = w0.from ? 'Courtesy of ' + w0.from : ''; $('gBy').hidden = !w0.from; $('gHead').hidden = false;
   $('spot').hidden = true; g.hidden = false; setState('show'); $('next').disabled = true;
   await sleep(550 + ws.length * 70);
   for (let i = 0; i < ws.length; i++) { const c = CARDS[i]; setCard(c, ws[i]); c.el.classList.add('open'); await sleep(380); lockCard(c, ws[i]); await sleep(ws.length > 5 ? 90 : 200); }
@@ -916,15 +1017,19 @@ async function draw(again){            // again: { prize, card } when someone wa
   if (BUSY || (!again && STATE !== 'idle')) return;
   if (!eligible().length) return toast('No one is left in the draw.');
   BUSY = true; sfx.unlock(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-  const n = again ? 1 : MANY, prize = again ? again.prize : $('prize').value.trim(), card = again && again.card, t0 = performance.now();
+  const P = again ? prizeOf(again.pid) : prizeOf(PID), pid = again ? again.pid || '' : P ? P.id : '';
+  let n = again ? 1 : MANY;
+  if (!again && P) { const l = leftOf(P); if (!l) { BUSY = false; counts(); return toast('All ' + P.label + ' prizes have been given out.'); } n = Math.min(n, l); }
+  const prize = again && !pid ? again.prize || '' : '', card = again && again.card, t0 = performance.now();
   if (!card) { setState('spin'); $('now').textContent = 'Mixing…'; box.setPeople(eligible()); box.mix(); } else $('next').disabled = true;
   let j = null;
-  try { j = await call({ action: 'draw', n, prize, id: uid(), groups: GROUPS[$('who').value] || undefined, rehearse: REH ? 1 : undefined, skip: REH ? REHOUT : undefined }); } catch (e) {}
+  try { j = await call({ action: 'draw', n, pid: pid || undefined, prize: pid ? undefined : prize, left: REH && P ? leftOf(P) : undefined, id: uid(), groups: GROUPS[$('who').value] || undefined, rehearse: REH ? 1 : undefined, skip: REH ? REHOUT : undefined }); } catch (e) {}
   if (!j || !j.ok) {
     BUSY = false; $('next').disabled = false;
     if (!card) { box.calm(); setState('idle'); counts(); }
     if (j && j.denied) return locked('That host key no longer works.');
     if (j && j.empty) return toast('No one is left in the draw.');
+    if (j && (j.gone || (j.message && !j.busy))) { sig = ''; if (!card) await load(true); counts(); return toast(j.message); }
     // the answer was lost on the way: look at the sheet before saying nothing happened
     const had = WIN.length; sig = ''; if (!REH && !card) await load(true);
     return toast(WIN.length > had ? 'The connection dropped, but that draw was saved. The winner is on the Winners list.' : 'Could not reach the sheet, so nothing was drawn. Please try again.');
@@ -934,7 +1039,7 @@ async function draw(again){            // again: { prize, card } when someone wa
   const big = loadBig(ws.map(w => w.name));
   if (card) { await rollCard(card, ws[0], 1); }
   else {
-    await sleep(Math.max(0, 4300 - (performance.now() - t0)));          // shake, then blow: let everyone see a good mix first
+    await sleep(Math.max(0, 8600 - (performance.now() - t0)));          // shake, then blow: let everyone see a long, good mix first
     box.slow(); $('now').textContent = ''; await sleep(800);
     const out = await box.extract(ws.map(w => w.name), pos => { sfx.whoosh(); fx.pop(pos.x, pos.y); });
     box.calm();
@@ -985,9 +1090,9 @@ async function notHere(w, card){       // the winner did not come up: mark them,
   BUSY = false; $('gone').disabled = false;
   if (!ok) { $('next').disabled = false; return toast('Could not save that. Please try again.'); }
   PENDING = PENDING.filter(p => p !== w); if (!REH) POOL = POOL.filter(p => p.name !== w.name);
-  if (card) { card.w = null; card.el.classList.remove('won'); if (!eligible().length) { card.el.classList.remove('open'); $('next').disabled = false; return toast('No one is left in the draw.'); } return draw({ prize: w.prize, card }); }
+  if (card) { card.w = null; card.el.classList.remove('won'); if (!eligible().length) { card.el.classList.remove('open'); $('next').disabled = false; return toast('No one is left in the draw.'); } return draw({ prize: w.prize, pid: w.pid, card }); }
   if (!eligible().length) { box.setPeople(eligible()); box.calm(); setState('idle'); counts(); return toast('No one is left in the draw.'); }
-  return draw({ prize: w.prize });
+  return draw({ prize: w.prize, pid: w.pid });
 }
 
 /* ---------- start-up ---------- */
@@ -1001,10 +1106,10 @@ async function load(quiet){
   if (!j || j.denied) { if (!quiet || (j && j.denied)) locked(KEY ? 'That host key is not right. Please check it and try again.' : ''); return false; }
   if (!j.ok) return false;
   if (quiet && (BUSY || STATE !== 'idle')) return true;             // a draw started while we were asking: leave things alone
-  const s = JSON.stringify([j.pool, j.winners, j.source, !!j.everyone]);
+  const s = JSON.stringify([j.pool, j.winners, j.source, !!j.everyone, j.prizes || []]);
   if (s === sig) return true;
   sig = s; SRC = j.source; HERE = j.here || 0; YEAR = (/^(\d{4})/.exec(j.date || '') || [0, YEAR])[1];
-  POOL = j.pool.map(person); WIN = j.winners.map(winner).reverse(); if (j.everyone) ALL = j.everyone.map(person);
+  POOL = j.pool.map(person); WIN = j.winners.map(winner).reverse(); if (j.everyone) ALL = j.everyone.map(person); PRIZES = (j.prizes || []).map(prizeObj);
   renderDock(); box.setPeople(eligible()); counts();
   return true;
 }
@@ -1027,7 +1132,8 @@ $('fa').onsubmit = e => { e.preventDefault(); draw(); };
 $('next').onclick = next;
 $('rst').onclick = resetAll;
 $('gone').onclick = () => notHere(PENDING[0], null);
-$('prize').oninput = prizeLine;
+$('plist').onclick = e => { const b = e.target.closest('.prz'); if (!b || b.disabled || BUSY || STATE !== 'idle') return; PID = PID === b.dataset.id ? '' : b.dataset.id; counts(); };
+$('addp').onclick = addPrize;
 $('who').onchange = () => { $('who').blur(); counts(); swapReel(); };
 $('many').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; MANY = +b.dataset.n; [...$('many').children].forEach(x => x.classList.toggle('on', x === b)); };
 $('reh').onclick = async () => {
@@ -1046,7 +1152,7 @@ $('tAll').onclick = () => { const on = $('app').classList.toggle('all'); $('tAll
 addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && e.detail > 0) b.blur(); });
 addEventListener('keydown', e => {
   const all = $('app').classList.contains('all'), el = e.target.closest ? e.target : document.body;
-  if (!$('rv').hidden) return;
+  if (!$('rv').hidden || !$('pv').hidden) return;
   if (e.key === 'Escape') { if (all) $('tAll').click(); return; }
   if (el.closest('input,select,textarea')) return;
   const go = e.key === 'ArrowRight' || e.key === 'PageDown', tap = e.code === 'Space' || e.key === 'Enter';
