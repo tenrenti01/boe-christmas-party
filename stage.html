@@ -152,6 +152,7 @@ body[data-state=show] .box,body[data-state=show] .now,body[data-state=show] .pli
 .grid[data-rows="2"] .back .slot{margin-top:calc(clamp(44px,7.6vh,86px)*.3)}
 .back b{display:block;max-width:100%;margin-top:4px;font-weight:900;font-size:clamp(13px,2vh,20px);line-height:1.12;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .back small{display:block;max-width:100%;font-size:clamp(11px,1.5vh,14px);line-height:1.2;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.busy .nh{opacity:.4;pointer-events:none}
 .nh{margin-top:3px;padding:3px 12px;border:0;border-radius:999px;background:var(--cream);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ruby-d);font-weight:800;font-size:clamp(11px,1.45vh,13px);transition:background .3s,opacity .3s}
 .nh:hover{background:#FDECEC}
 .mc:not(.won) .nh{opacity:0;pointer-events:none}
@@ -171,16 +172,26 @@ body[data-kind=many] #gone{display:none}
 .ctl .a .fp{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px}
 .plist{flex:0 1 auto;min-height:64px;display:grid;grid-auto-rows:max-content;align-content:start;gap:6px;overflow:auto;padding:3px;margin:-3px;scrollbar-width:thin}
 .plist.off{pointer-events:none}
-.prz{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;row-gap:1px;width:100%;padding:6px 11px 10px;border:1.5px solid var(--line);border-radius:13px;background:var(--cream);color:var(--ink);text-align:left;overflow:hidden;transition:background .35s var(--ease),border-color .35s,box-shadow .35s,opacity .35s}
+.prz{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;cursor:pointer;align-items:center;column-gap:8px;row-gap:1px;width:100%;padding:6px 11px 10px;border:1.5px solid var(--line);border-radius:13px;background:var(--cream);color:var(--ink);text-align:left;overflow:hidden;transition:background .35s var(--ease),border-color .35s,box-shadow .35s,opacity .35s}
 .prz b{font-weight:900;font-size:clamp(17px,2.4vh,22px);line-height:1.1;color:var(--ruby);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.prz .by{grid-column:1/3;grid-row:2;min-width:0;font-weight:700;font-size:11.5px;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prz .by{grid-column:1/4;grid-row:2;min-width:0;font-weight:700;font-size:11.5px;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prz .by:empty{display:none}
 .prz em{font-style:normal;font-weight:900;font-size:11.5px;white-space:nowrap;padding:3px 8px;border-radius:999px;background:#fff;color:var(--pine);box-shadow:inset 0 0 0 1.2px var(--line)}
 .prz .bar{position:absolute;left:11px;right:11px;bottom:4px;height:3px;border-radius:3px;background:rgba(12,58,45,.12);overflow:hidden}
 .prz .bar i{display:block;height:100%;width:0;border-radius:3px;background:var(--gold);transition:width .8s var(--ease)}
 .prz.on{background:linear-gradient(160deg,#17604A,var(--pine));border-color:var(--pine);box-shadow:0 0 0 2.5px var(--gold),var(--sh-s);color:#fff}
 .prz.on b{color:var(--gold)}.prz.on .by{color:rgba(255,249,236,.86)}.prz.on em{background:var(--gold);color:#3A2600;box-shadow:none}.prz.on .bar{background:rgba(255,255,255,.2)}
-.prz.done{opacity:.55}.prz.done em{background:transparent;color:var(--muted)}
+.prz.done{opacity:.55;cursor:default}.prz.done em{background:transparent;color:var(--muted)}
+.prz:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.prz.gone{animation:przOut .45s var(--ease) forwards;pointer-events:none}
+@keyframes przOut{to{opacity:0;transform:translateX(24px) scale(.96)}}
+.prz.newp{animation:przIn .5s var(--ease)}
+@keyframes przIn{from{opacity:0;transform:translateY(-8px) scale(.97)}}
+.prz .del{width:24px;height:24px;margin-right:-4px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:transparent;color:var(--muted);transition:background .25s,color .25s}
+.prz .del svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.prz .del:hover,.prz .del:focus-visible{background:rgba(181,21,43,.12);color:var(--ruby)}
+.prz.on .del{color:rgba(255,249,236,.75)}.prz.on .del:hover{background:rgba(255,255,255,.16);color:#fff}
+.prz.done .del{opacity:1}
 .addp{height:36px;border:1.5px dashed rgba(12,58,45,.35);border-radius:12px;background:transparent;color:var(--pine);font-weight:800;font-size:14px;transition:background .3s,border-color .3s}
 .addp:hover{background:var(--cream);border-color:var(--pine)}
 .sheet .pf{display:grid;gap:4px;margin-top:12px}.sheet .pf span{font-weight:800;font-size:12.5px;color:var(--muted)}.sheet .pf input{margin-top:0}
@@ -205,23 +216,25 @@ body[data-kind=many] #gone{display:none}
 .dock .row{display:flex;align-items:center;gap:8px}
 .dock .cnt{min-width:34px;height:34px;padding:0 10px;border-radius:999px;background:#fff;color:var(--ruby-d);font-weight:900;display:grid;place-items:center}
 .dock .tool{width:36px;height:36px;border-radius:12px;background:var(--ruby-d);box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
-#dockList{list-style:none;flex:1;min-width:0;display:flex;align-items:center;gap:10px;overflow-x:auto;overflow-y:hidden;padding:0 12px;scrollbar-width:thin}
+#dockList{--k:1;list-style:none;flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:calc(10px*var(--k));overflow-x:hidden;overflow-y:auto;padding:calc(8px*var(--k)) 12px;scrollbar-width:thin}
 #dockList:empty{display:none}
-.wi{flex:none;display:flex;align-items:center;gap:10px;width:clamp(200px,14.5vw,260px);min-width:0;padding:8px 12px 8px 8px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh-s)}
-.wi .rank{flex:none;min-width:28px;height:28px;padding:0 7px;border-radius:999px;background:var(--pine);color:#fff;font-weight:900;font-size:12.5px;display:grid;place-items:center}
-.wi .face{--s:clamp(38px,5.2vh,52px);margin-top:calc(var(--s)*.32)}
+.wi{flex:none;display:flex;align-items:center;gap:calc(10px*var(--k));width:calc(clamp(200px,14.5vw,260px)*var(--k));min-width:0;padding:calc(8px*var(--k)) calc(12px*var(--k)) calc(8px*var(--k)) calc(8px*var(--k));background:#fff;border:1px solid var(--line);border-radius:calc(16px*var(--k));box-shadow:var(--sh-s)}
+.wi .rank{flex:none;min-width:calc(28px*var(--k));height:calc(28px*var(--k));padding:0 calc(7px*var(--k));border-radius:999px;background:var(--pine);color:#fff;font-weight:900;font-size:calc(12.5px*var(--k));display:grid;place-items:center}
+.wi .face{--s:calc(clamp(38px,5.2vh,52px)*var(--k));margin-top:calc(var(--s)*.32)}
 .wi .wt{min-width:0}
-.wi b{display:block;font-weight:800;font-size:14.5px;line-height:1.18;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.wi .pz{display:block;font-weight:800;font-size:12.5px;line-height:1.25;color:var(--ruby);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wi small{display:block;font-size:12px;line-height:1.25;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wi b{display:block;font-weight:800;font-size:calc(14.5px*var(--k));line-height:1.18;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.wi .pz{display:block;font-weight:800;font-size:calc(12.5px*var(--k));line-height:1.25;color:var(--ruby);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wi small{display:block;font-size:calc(12px*var(--k));line-height:1.25;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wi.new{animation:glow 2.2s var(--ease)}
+#dockList.tiny small{display:none}
 @keyframes glow{0%,45%{box-shadow:0 0 0 3px var(--gold),0 0 26px rgba(243,185,63,.7)}100%{box-shadow:var(--sh-s)}}
 .none{flex:1;align-self:center;padding:10px 20px;text-align:center;color:var(--muted);font-weight:600}
-.app.all .dock{position:fixed;z-index:30;top:clamp(50px,6vh,72px);right:clamp(16px,2vw,36px);bottom:clamp(14px,2vh,26px);left:clamp(16px,2vw,36px);height:auto;flex-direction:column;animation:grow .55s var(--ease) both}
+.app.all .dock{position:fixed;z-index:30;top:clamp(50px,6vh,72px);right:clamp(16px,2vw,36px);bottom:clamp(14px,2vh,26px);left:clamp(16px,2vw,36px);height:auto!important;flex-direction:column;animation:grow .55s var(--ease) both}
 .app.all .dock header{flex-direction:row;align-items:center;padding:13px 14px 12px 18px}
 .app.all .dock h2{margin-right:auto}
-.app.all #dockList{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));align-content:start;align-items:stretch;overflow-x:hidden;overflow-y:auto;padding:12px}
+.app.all #dockList{--k:1!important;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));align-content:start;align-items:stretch;overflow-x:hidden;overflow-y:auto;padding:12px}
 .app.all .wi{width:auto}
+.app.all #dockList.tiny small{display:block}
 @keyframes grow{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 
@@ -250,7 +263,7 @@ body[data-kind=many] #gone{display:none}
   .ctl .b{display:none}
   body[data-state=show] .ctl .a{display:none}
   body[data-state=show] .ctl .b{display:flex}
-  .dock{margin-top:14px;height:auto;min-height:110px}
+  .dock{margin-top:14px;height:auto!important;min-height:110px}
   #dockList{padding:10px 12px}
   .center{margin:40px auto 0}
 }
@@ -328,6 +341,7 @@ body[data-kind=many] #gone{display:none}
 <div class="rehbar" id="demobar" hidden>Demo with made-up names. Nothing is saved.</div>
 <div class="veil" id="rv" hidden><form class="sheet" id="rf" autocomplete="off"><h2>Start the raffle over?</h2><p>This clears every winner in the sheet, and everyone who checked in goes back in the box.</p><input type="password" id="rpw" aria-label="Reset password" placeholder="Reset password" autocomplete="off"><p class="bad" id="rbad" hidden>Enter the reset password.</p><div class="two"><button class="btn alt" id="rno" type="button">Cancel</button><button class="btn" type="submit">Reset</button></div></form></div>
 <div class="veil" id="pv" hidden><form class="sheet" id="pf" autocomplete="off"><h2>Add a prize</h2><p>It is saved on the Prizes tab of the sheet.</p><label class="pf"><span>Prize</span><input id="pLabel" maxlength="40" placeholder="For example: 3000 or Rice cooker"></label><label class="pf"><span>Given by</span><input id="pFrom" maxlength="90" placeholder="For example: Asst. Dir. Tolentino"></label><label class="pf"><span>How many winners</span><input id="pQty" type="number" min="1" max="500" value="1" inputmode="numeric"></label><p class="bad" id="pbad" hidden>Type the prize first.</p><div class="two"><button class="btn alt" id="pno" type="button">Cancel</button><button class="btn" type="submit">Add</button></div></form></div>
+<div class="veil" id="dv" hidden><form class="sheet" id="df" autocomplete="off"><h2>Remove this prize?</h2><p id="dText"></p><div class="two"><button class="btn alt" id="dno" type="button">Keep it</button><button class="btn" type="submit">Remove</button></div></form></div>
 <div class="toast" id="toast" role="status"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v6M12 17h.01"/></svg></i><span id="toastText"></span></div>
 
 <script>
@@ -389,8 +403,10 @@ const demo = (() => {
     if (b.action === 'raffle') return { ok: true, prizes: pz.slice(), title: 'Christmas Party 2026', date: '2026-12-17', source: 'in', pool: people.filter(p => !out.has(p[0])), winners: won.slice(), absent: 0, here: people.length, everyone: b.rehearse ? people.slice() : undefined };
     if (b.action === 'absent') { const i = won.findIndex(w => w[1] === b.name); if (i >= 0) won.splice(i, 1); return { ok: true }; }
     if (b.action === 'reset') { if (String(b.pass) !== '1') return { ok: false, wrong: true }; out.clear(); won.length = 0; return { ok: true }; }
-    if (b.action === 'prize') { const id = 'P' + (pz.length + 1); pz.push([id, b.label, b.from || '', +b.qty || 1]); return { ok: true, id, prizes: pz.slice() }; }
+    if (b.action === 'prizeDel') { const i = pz.findIndex(x => x[0] === b.id); if (i >= 0) pz.splice(i, 1); return { ok: true, prizes: pz.slice() }; }
+    if (b.action === 'prize') { const id = 'P' + (pz.length + 9); pz.push([id, b.label, b.from || '', +b.qty || 1]); return { ok: true, id, prizes: pz.slice() }; }
     if (b.action === 'draw') {
+      if (b.absent) { const i = won.findIndex(w => w[1] === b.absent); if (i >= 0) won.splice(i, 1); }
       const P = b.pid && pz.find(x => x[0] === b.pid); let n = b.n || 1;
       if (P) { const left = b.rehearse ? +b.left : P[3] - won.filter(w => w[9] === P[0]).length; if (left < 1) return { ok: false, gone: true, message: 'All ' + P[1] + ' prizes have been given out.' }; n = Math.min(n, left); }
       const skip = b.rehearse ? new Set(b.skip || []) : out, picks = []; let pool = people.filter(p => !skip.has(p[0])); if (b.groups) pool = pool.filter(p => b.groups.indexOf(p[2]) >= 0);
@@ -845,7 +861,8 @@ const winner = a => ({ no: a[0], name: a[1], office: a[2], group: a[3], prize: a
 const prizeObj = a => ({ id: a[0], label: a[1], from: a[2] || '', qty: Math.max(1, +a[3] || 1) });
 let POOL = [], ALL = [], WIN = [], REH = false, REHWIN = [], REHOUT = [], SRC = 'in', YEAR = '2026', HERE = 0;
 let STATE = 'load', KIND = 'one', BUSY = false, MANY = 1, PENDING = [], CARDS = [], sig = '';
-let PRIZES = [], PID = null;          // PID null: not picked yet, '': no prize
+let PRIZES = [], PID = null;
+const REDO = new Map();               // a "Not here" that got no answer: retry with the same request          // PID null: not picked yet, '': no prize
 const winners = () => REH ? REHWIN : WIN;
 function eligible(){
   const out = REH ? REHOUT : PENDING.map(w => w.name), src = (REH ? ALL : POOL).filter(p => out.indexOf(p.name) < 0), g = GROUPS[$('who').value];
@@ -883,14 +900,15 @@ function autoPrize(){                  // stay on a prize that still has winners
   PID = nx ? nx.id : '';
 }
 function renderPrizes(){
-  const L = $('plist'), k = JSON.stringify([PRIZES, PID, PRIZES.map(leftOf)]); L.hidden = !PRIZES.length;
+  const L = $('plist'), k = JSON.stringify([PRIZES.map(p => [p.id, p.label, p.from, p.qty]), PID, PRIZES.map(leftOf)]); L.hidden = !PRIZES.length;
   if (L.dataset.k === k) return;
   const moved = (JSON.parse(L.dataset.k || '[0,0]')[1]) !== PID, top = L.scrollTop; L.dataset.k = k; L.textContent = '';
   PRIZES.forEach(p => {
-    const left = leftOf(p), b = document.createElement('button');
-    b.type = 'button'; b.className = 'prz' + (p.id === PID ? ' on' : '') + (left ? '' : ' done'); b.dataset.id = p.id; b.disabled = !left;
-    b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', p.id === PID ? 'true' : 'false');
-    b.innerHTML = '<b></b><span class="by"></span><em></em><i class="bar"><i></i></i>';
+    const left = leftOf(p), b = document.createElement('div');
+    b.className = 'prz' + (p.id === PID ? ' on' : '') + (left ? '' : ' done') + (p.fresh ? ' newp' : ''); b.dataset.id = p.id; p.fresh = false;
+    b.tabIndex = left ? 0 : -1; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', p.id === PID ? 'true' : 'false'); if (!left) b.setAttribute('aria-disabled', 'true');
+    b.innerHTML = '<b></b><em></em><button class="del" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span class="by"></span><i class="bar"><i></i></i>';
+    b.querySelector('.del').setAttribute('aria-label', 'Remove ' + p.label); b.querySelector('.del').title = 'Remove this prize';
     b.querySelector('b').textContent = p.label; b.querySelector('.by').textContent = p.from;
     b.querySelector('em').textContent = left ? left + ' of ' + p.qty + ' left' : 'All given';
     b.querySelector('.bar i').style.width = (100 * (p.qty - left) / p.qty).toFixed(1) + '%';
@@ -925,15 +943,46 @@ function askPrize(){
     v.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); end(null); } };
   });
 }
+let PZBUSY = 0;                        // prize changes still being saved: the screen keeps its own list until they are done
 async function addPrize(){
   if (BUSY || STATE !== 'idle') return;
   const v = await askPrize(); if (!v) return;
-  BUSY = true; let j = null;
-  try { j = await call({ action: 'prize', label: v.label, from: v.from, qty: v.qty }, 3); } catch (e) {}
-  BUSY = false;
-  if (!j || !j.ok) return toast((j && j.message) || 'Could not reach the sheet. The prize was not added.');
-  PRIZES = j.prizes.map(prizeObj); PID = j.id; sig = ''; counts();
+  const p = { id: 'new-' + uid(), label: v.label, from: v.from, qty: v.qty, temp: true, fresh: true };
+  PRIZES.push(p); PID = p.id; counts();                              // shows at once
   toast(v.label + (v.from ? ' from ' + v.from : '') + ' added: ' + v.qty + (v.qty === 1 ? ' winner.' : ' winners.'));
+  PZBUSY++;
+  p.pending = (async () => {
+    let j = null; try { j = await call({ action: 'prize', label: v.label, from: v.from, qty: v.qty }, 5); } catch (e) {}
+    PZBUSY--;
+    if (!j || !j.ok) { PRIZES = PRIZES.filter(x => x !== p); if (PID === p.id) PID = null; counts(); toast((j && j.message) || 'Could not save ' + v.label + ' to the sheet. Please add it again.'); return null; }
+    const old = p.id; p.id = j.id; p.temp = false; if (PID === old) PID = j.id; sig = ''; counts();
+    return j.id;
+  })();
+}
+function askDel(p){
+  return new Promise(done => {
+    const v = $('dv'), f = $('df'), won = wonOf(p.id);
+    $('dText').textContent = p.label + (p.from ? ' from ' + p.from : '') + ' comes off the list.' + (won ? ' The ' + won + (won === 1 ? ' person who already won it stays' : ' people who already won it stay') + ' on the Winners list.' : '');
+    v.hidden = false; requestAnimationFrame(() => v.classList.add('on')); setTimeout(() => f.querySelector('[type=submit]').focus(), 60);
+    const end = val => { v.classList.remove('on'); setTimeout(() => { v.hidden = true; }, 300); f.onsubmit = null; $('dno').onclick = null; done(val); };
+    f.onsubmit = e => { e.preventDefault(); end(true); };
+    $('dno').onclick = () => end(false);
+    v.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); end(false); } };
+  });
+}
+async function delPrize(id){
+  if (BUSY || STATE !== 'idle') return;
+  const p = prizeOf(id); if (!p || !await askDel(p)) return;
+  const at = PRIZES.indexOf(p), el = $('plist').querySelector('.prz[data-id="' + id + '"]');
+  PZBUSY++;
+  if (el) { el.classList.add('gone'); await sleep(380); }               // slides away at once
+  PRIZES = PRIZES.filter(x => x !== p); if (PID === id) PID = null; counts();
+  toast(p.label + ' removed.');
+  let real = p.id; if (p.temp) real = await p.pending;
+  let j = null; if (real) { try { j = await call({ action: 'prizeDel', id: real }, 5); } catch (e) {} } else j = { ok: true };
+  PZBUSY--;
+  if (!j || !j.ok) { PRIZES.splice(Math.min(at, PRIZES.length), 0, p); p.fresh = true; counts(); return toast('Could not reach the sheet, so ' + p.label + ' was put back. Please try again.'); }
+  sig = '';
 }
 
 /* ---------- winners dock ---------- */
@@ -943,7 +992,29 @@ function dockItem(w, rank){
   li.querySelector('b').textContent = fullName(w.name); li.querySelector('.pz').textContent = w.prize || ''; li.querySelector('.pz').hidden = !w.prize; if (w.from) li.title = (w.prize || 'Prize') + ', courtesy of ' + w.from; li.querySelector('small').textContent = w.office || '';
   return li;
 }
-function renderDock(){ const ol = $('dockList'), list = winners(); ol.textContent = ''; list.forEach((w, i) => ol.appendChild(dockItem(w, list.length - i))); }
+function renderDock(){ const ol = $('dockList'), list = winners(); ol.textContent = ''; list.forEach((w, i) => ol.appendChild(dockItem(w, list.length - i))); fitDock(); }
+/** Every winner stays in view: the cards shrink and wrap into more rows. If they would get too small to read, the strip grows a little first. */
+const phone = matchMedia('(max-width:980px),(max-height:560px)');
+function fitDock(){
+  const ol = $('dockList'), dock = $('dock'), n = ol.children.length;
+  if (dock.hidden || !dock.offsetWidth) return;                    // not on screen yet: measured again once it is
+  dock.style.height = '';
+  if ($('app').classList.contains('all') || phone.matches || !n) { ol.style.setProperty('--k', 1); ol.classList.remove('tiny'); return; }
+  const k0 = parseFloat(ol.style.getPropertyValue('--k')) || 1, c = ol.firstElementChild;
+  let tall = 0; for (const e of ol.children) tall = Math.max(tall, e.offsetHeight);   // rows are as tall as their tallest card
+  const bw = (c.offsetWidth - 2) / k0 + 2, bh = (tall - 2) / k0 + 2, cs = getComputedStyle(ol);
+  const W = ol.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4, H0 = dock.clientHeight, Hmax = Math.max(H0, Math.round(innerHeight * .22));
+  const fits = (H, k) => { const g = 10 * k, h = H - 16 * k - 4, cols = Math.max(1, Math.floor((W + g) / (bw * k + g))), rows = Math.max(1, Math.floor((h + g) / (bh * k + g))); return cols * rows >= n; };
+  const best = (H, lo) => { for (let x = 100; x >= lo * 100; x -= 2) if (fits(H, x / 100)) return x / 100; return 0; };
+  let H = H0, k = best(H0, .62);
+  if (!k) { for (H = H0 + 6; H <= Hmax && !k; H += 6) k = best(H, .62); H -= 6; if (!k) { H = Hmax; k = best(Hmax, .36) || .36; } }
+  const put = () => { ol.style.setProperty('--k', k); ol.classList.toggle('tiny', k < .56); dock.style.height = H !== H0 ? H + 'px' : ''; };
+  put();
+  for (let i = 0; i < 40 && ol.scrollHeight > ol.clientHeight + 1; i++) {   // check the real layout and nudge until nothing is cut off
+    if (k > .62 || H >= Hmax) { if (k <= .3) break; k = Math.round((k - .02) * 100) / 100; } else H = Math.min(Hmax, H + 6);
+    put();
+  }
+}
 /** Winners fly from the stage to the top of the dock; the ones already there glide down to make room. */
 function dockAll(pairs){               // pairs: [winner, the face on stage]
   return new Promise(done => {
@@ -951,8 +1022,8 @@ function dockAll(pairs){               // pairs: [winner, the face on stage]
     const ol = $('dockList'), list = winners(); ol.scrollTop = 0; ol.scrollLeft = 0;
     const olds = [...ol.children].map(el => [el, el.getBoundingClientRect()]);
     const lis = pairs.map(([w]) => { list.unshift(w); const li = dockItem(w, list.length); li.style.opacity = '0'; ol.insertBefore(li, ol.firstChild); return li; });
-    counts();
-    olds.forEach(([el, r]) => { el.style.transition = 'none'; el.style.transform = ''; const n = el.getBoundingClientRect(), dx = r.left - n.left, dy = r.top - n.top; el.style.transform = dx || dy ? 'translate(' + dx + 'px,' + dy + 'px)' : ''; });
+    counts(); fitDock();
+    olds.forEach(([el, r]) => { el.style.transition = 'none'; el.style.transform = ''; el.style.transformOrigin = '0 0'; const n = el.getBoundingClientRect(), dx = r.left - n.left, dy = r.top - n.top, sc = n.width ? r.width / n.width : 1; el.style.transform = dx || dy || Math.abs(sc - 1) > .01 ? 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')' : ''; });
     requestAnimationFrame(() => requestAnimationFrame(() => olds.forEach(([el]) => { el.style.transition = 'transform .7s var(--ease)'; el.style.transform = ''; })));
     pairs.forEach(([w, src], k) => setTimeout(() => {
       const li = lis[k], a = src.getBoundingClientRect(), b = li.querySelector('.face').getBoundingClientRect();
@@ -995,11 +1066,19 @@ function mcard(){
 }
 function setCard(c, p){ c.f.dataset.n = p.name; fill(c.f.firstChild, p.name, true); c.b.textContent = fullName(p.name); c.s.textContent = p.office || ''; }
 function lockCard(c, w){ setCard(c, w); c.w = w; c.f.classList.remove('nohat'); c.el.classList.add('won'); sfx.lock(); const r = c.el.getBoundingClientRect(); fx.pop(r.left + r.width / 2, r.top + r.height * .4); }
-async function rollCard(c, w, k){     // used when a winner was not here: names flick past (no hats), then the new winner locks in
+function startRoll(c){                // a winner was not here: faces start flicking at once (no hats) while the sheet picks the new winner
   c.w = null; c.el.classList.remove('won'); c.el.classList.add('open'); c.f.classList.add('nohat');
-  const src = box.people().filter(p => !PENDING.some(x => x.name === p.name));
-  if (src.length > 1) for (const ms of [70, 70, 75, 85, 95, 110, 130, 160, 200, 250]) { setCard(c, pick(src)); sfx.tick(); await sleep(ms * k); }
-  lockCard(c, w);
+  const src = () => { const a = box.people().filter(p => !PENDING.some(x => x.name === p.name)); return a.length ? a : box.people(); };
+  let run = true, t0 = performance.now();
+  (async () => { while (run) { const a = src(); if (a.length) setCard(c, pick(a)); sfx.tick(); await sleep(70); } })();
+  return {
+    async land(w){                     // slow down, then lock onto the new winner
+      await sleep(Math.max(0, 1100 - (performance.now() - t0))); run = false;
+      for (const ms of [80, 95, 110, 130, 160, 200, 250]) { const a = src(); if (a.length) setCard(c, pick(a)); sfx.tick(); await sleep(ms); }
+      lockCard(c, w);
+    },
+    stop(){ run = false; }
+  };
 }
 async function showMany(ws){
   KIND = document.body.dataset.kind = 'many';
@@ -1013,19 +1092,33 @@ async function showMany(ws){
 }
 
 /* ---------- drawing ---------- */
+function btns(on){ $('next').disabled = !on; $('gone').disabled = !on; document.body.classList.toggle('busy', !on); }   // Next and Not here wait until the reveal has finished
 async function draw(again){            // again: { prize, card } when someone was not here and the prize is drawn again
   if (BUSY || (!again && STATE !== 'idle')) return;
   if (!eligible().length) return toast('No one is left in the draw.');
-  BUSY = true; sfx.unlock(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  BUSY = true; btns(false); sfx.unlock(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   const P = again ? prizeOf(again.pid) : prizeOf(PID), pid = again ? again.pid || '' : P ? P.id : '';
   let n = again ? 1 : MANY;
   if (!again && P) { const l = leftOf(P); if (!l) { BUSY = false; counts(); return toast('All ' + P.label + ' prizes have been given out.'); } n = Math.min(n, l); }
   const prize = again && !pid ? again.prize || '' : '', card = again && again.card, t0 = performance.now();
-  if (!card) { setState('spin'); $('now').textContent = 'Mixing…'; box.setPeople(eligible()); box.mix(); } else $('next').disabled = true;
+  let roll = null;
+  if (!card) { setState('spin'); $('now').textContent = 'Mixing…'; box.setPeople(eligible()); box.mix(); } else { roll = startRoll(card); }
+  let pidNow = pid;
+  if (P && P.temp && P.pending) { pidNow = await P.pending; if (!pidNow) { BUSY = false; btns(true); if (roll) roll.stop(); box.calm(); setState('idle'); counts(); return; } }
+  const gone = again && again.absent && !REH ? again.absent.name : undefined;
+  if (again && again.absent && !again.rid) again.rid = uid();
   let j = null;
-  try { j = await call({ action: 'draw', n, pid: pid || undefined, prize: pid ? undefined : prize, left: REH && P ? leftOf(P) : undefined, id: uid(), groups: GROUPS[$('who').value] || undefined, rehearse: REH ? 1 : undefined, skip: REH ? REHOUT : undefined }); } catch (e) {}
+  try { j = await call({ action: 'draw', n, pid: pidNow || undefined, prize: pidNow ? undefined : prize, left: REH && P ? leftOf(P) : undefined, absent: gone, id: again && again.rid || uid(), groups: GROUPS[$('who').value] || undefined, rehearse: REH ? 1 : undefined, skip: REH ? REHOUT : undefined }); } catch (e) {}
   if (!j || !j.ok) {
-    BUSY = false; $('next').disabled = false;
+    BUSY = false; btns(true);
+    if (roll) roll.stop();
+    if (again && again.absent && !j) {  // no answer: put the person back so "Not here" can be pressed again (same request, so nothing doubles)
+      const w0 = again.absent; PENDING.push(w0); REDO.set(w0.name, again.rid);
+      if (card) { setCard(card, w0); card.w = w0; card.f.classList.remove('nohat'); card.el.classList.add('won'); }
+      else { prepOne(w0); setState('show'); }
+      return toast('Could not reach the sheet. Press "Not here" again.');
+    }
+    if (card) card.el.classList.remove('open', 'won');
     if (!card) { box.calm(); setState('idle'); counts(); }
     if (j && j.denied) return locked('That host key no longer works.');
     if (j && j.empty) return toast('No one is left in the draw.');
@@ -1037,7 +1130,7 @@ async function draw(again){            // again: { prize, card } when someone wa
   const ws = j.winners.map(winner);
   PENDING = PENDING.concat(ws); if (REH) REHOUT = REHOUT.concat(ws.map(w => w.name));
   const big = loadBig(ws.map(w => w.name));
-  if (card) { await rollCard(card, ws[0], 1); }
+  if (card) { await roll.land(ws[0]); }
   else {
     await sleep(Math.max(0, 8600 - (performance.now() - t0)));          // shake, then blow: let everyone see a long, good mix first
     box.slow(); $('now').textContent = ''; await sleep(800);
@@ -1047,7 +1140,7 @@ async function draw(again){            // again: { prize, card } when someone wa
     else { await sleep(350); await showMany(ws); }
   }
   sfx.win(); fx.celebrate($('show').getBoundingClientRect());
-  BUSY = false; $('next').disabled = false; counts();
+  BUSY = false; btns(true); counts();
 }
 /** Start over: clears the winners. A real reset needs the reset password; a rehearsal resets without one. */
 async function resetAll(){
@@ -1082,17 +1175,19 @@ async function next(){                 // send the winners on stage to the dock 
   box.setPeople(eligible()); box.calm(); setState('idle'); counts();
   BUSY = false; $('next').disabled = false;
 }
-async function notHere(w, card){       // the winner did not come up: mark them, then draw the same prize again
+async function notHere(w, card){       // the winner did not come up: one request marks them and draws the same prize again
   if (BUSY || !w) return;
-  BUSY = true; $('next').disabled = true; $('gone').disabled = true;
-  let ok = REH;
-  if (!REH) { try { const j = await call({ action: 'absent', name: w.name }, 4); ok = !!(j && j.ok); } catch (e) {} }
-  BUSY = false; $('gone').disabled = false;
-  if (!ok) { $('next').disabled = false; return toast('Could not save that. Please try again.'); }
   PENDING = PENDING.filter(p => p !== w); if (!REH) POOL = POOL.filter(p => p.name !== w.name);
-  if (card) { card.w = null; card.el.classList.remove('won'); if (!eligible().length) { card.el.classList.remove('open'); $('next').disabled = false; return toast('No one is left in the draw.'); } return draw({ prize: w.prize, pid: w.pid, card }); }
-  if (!eligible().length) { box.setPeople(eligible()); box.calm(); setState('idle'); counts(); return toast('No one is left in the draw.'); }
-  return draw({ prize: w.prize, pid: w.pid });
+  const rid = REDO.get(w.name); REDO.delete(w.name);
+  if (!eligible().length) {             // no one left to give it to: just mark them
+    BUSY = true; $('next').disabled = true; $('gone').disabled = true;
+    let ok = REH; if (!REH) { try { const j = await call({ action: 'absent', name: w.name }, 4); ok = !!(j && j.ok); } catch (e) {} }
+    BUSY = false; $('gone').disabled = false; $('next').disabled = false;
+    if (!ok) { PENDING.push(w); return toast('Could not save that. Please try again.'); }
+    if (card) { card.w = null; card.el.classList.remove('won', 'open'); } else { box.setPeople(eligible()); box.calm(); setState('idle'); counts(); }
+    return toast('No one is left in the draw.');
+  }
+  return draw({ prize: w.prize, pid: w.pid, card, absent: w, rid });
 }
 
 /* ---------- start-up ---------- */
@@ -1109,7 +1204,7 @@ async function load(quiet){
   const s = JSON.stringify([j.pool, j.winners, j.source, !!j.everyone, j.prizes || []]);
   if (s === sig) return true;
   sig = s; SRC = j.source; HERE = j.here || 0; YEAR = (/^(\d{4})/.exec(j.date || '') || [0, YEAR])[1];
-  POOL = j.pool.map(person); WIN = j.winners.map(winner).reverse(); if (j.everyone) ALL = j.everyone.map(person); PRIZES = (j.prizes || []).map(prizeObj);
+  POOL = j.pool.map(person); WIN = j.winners.map(winner).reverse(); if (j.everyone) ALL = j.everyone.map(person); if (!PZBUSY) PRIZES = (j.prizes || []).map(prizeObj);
   renderDock(); box.setPeople(eligible()); counts();
   return true;
 }
@@ -1121,7 +1216,7 @@ async function start(){
   $('wait').hidden = true; ['stage', 'ctl', 'dock', 'tools'].forEach(id => { $(id).hidden = false; });
   $('h1').textContent = 'Christmas Raffle '; const y = document.createElement('span'); y.textContent = YEAR; $('h1').appendChild(y);
   document.title = 'Christmas Raffle | BOE Christmas Party ' + YEAR;
-  box.size(); setState('idle'); counts(); $('tSfx').classList.toggle('off', !sfx.on);
+  box.size(); setState('idle'); counts(); fitDock(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitDock()); $('tSfx').classList.toggle('off', !sfx.on);
   loadAlbum();
   setInterval(() => { if (STATE === 'idle' && !BUSY && !document.hidden) load(true); }, 25000);
 }
@@ -1132,7 +1227,12 @@ $('fa').onsubmit = e => { e.preventDefault(); draw(); };
 $('next').onclick = next;
 $('rst').onclick = resetAll;
 $('gone').onclick = () => notHere(PENDING[0], null);
-$('plist').onclick = e => { const b = e.target.closest('.prz'); if (!b || b.disabled || BUSY || STATE !== 'idle') return; PID = PID === b.dataset.id ? '' : b.dataset.id; counts(); };
+$('plist').onclick = e => {
+  const b = e.target.closest('.prz'); if (!b || BUSY || STATE !== 'idle') return;
+  if (e.target.closest('.del')) return delPrize(b.dataset.id);
+  if (b.classList.contains('done')) return;
+  PID = PID === b.dataset.id ? '' : b.dataset.id; counts();
+};
 $('addp').onclick = addPrize;
 $('who').onchange = () => { $('who').blur(); counts(); swapReel(); };
 $('many').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; MANY = +b.dataset.n; [...$('many').children].forEach(x => x.classList.toggle('on', x === b)); };
@@ -1147,12 +1247,14 @@ $('tSfx').onclick = () => $('tSfx').classList.toggle('off', !sfx.toggle());
 $('tMusic').onclick = () => $('tMusic').classList.toggle('off', !music.toggle());
 const fullscreen = () => { const d = document, e = d.documentElement; try { if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d); else (e.requestFullscreen || e.webkitRequestFullscreen).call(e); } catch (x) {} };
 $('tFull').onclick = fullscreen;
-$('tAll').onclick = () => { const on = $('app').classList.toggle('all'); $('tAll').classList.toggle('off', on); $('tAll').setAttribute('aria-label', on ? 'Close the full list' : 'Show all winners'); };
+$('tAll').onclick = () => { const on = $('app').classList.toggle('all'); fitDock(); $('tAll').classList.toggle('off', on); $('tAll').setAttribute('aria-label', on ? 'Close the full list' : 'Show all winners'); };
 /* Space, Enter, the right arrow or a presenter clicker: draw, then move on. After a mouse click the button lets go of the keyboard, so these keys keep working. */
 addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && e.detail > 0) b.blur(); });
 addEventListener('keydown', e => {
   const all = $('app').classList.contains('all'), el = e.target.closest ? e.target : document.body;
-  if (!$('rv').hidden || !$('pv').hidden) return;
+  if (!$('rv').hidden || !$('pv').hidden || !$('dv').hidden) return;
+  const pz = el.closest && el.closest('.prz');
+  if (pz && (e.code === 'Space' || e.key === 'Enter') && !el.closest('.del')) { e.preventDefault(); pz.click(); return; }
   if (e.key === 'Escape') { if (all) $('tAll').click(); return; }
   if (el.closest('input,select,textarea')) return;
   const go = e.key === 'ArrowRight' || e.key === 'PageDown', tap = e.code === 'Space' || e.key === 'Enter';
@@ -1160,7 +1262,7 @@ addEventListener('keydown', e => {
   else if ((e.key === 'd' || e.key === 'D') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); if (!all && STATE === 'idle') draw(); }
   else if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) fullscreen();
 });
-let gw = innerWidth; addEventListener('resize', () => { if (innerWidth !== gw) { gw = innerWidth; garland(); } });
+let gw = innerWidth, ft = 0; addEventListener('resize', () => { if (innerWidth !== gw) { gw = innerWidth; garland(); } clearTimeout(ft); ft = setTimeout(fitDock, 120); });
 start();
 </script>
 </body>

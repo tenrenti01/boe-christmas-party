@@ -258,6 +258,7 @@ function doPost(e) {
     if (d.action === 'absent') return json_(absent_(d));
     if (d.action === 'reset') return json_(reset_(d));
     if (d.action === 'prize') return json_(addPrize_(d));
+    if (d.action === 'prizeDel') return json_(delPrize_(d));
     return json_({ ok: false, message: 'Unknown request.' });
   } catch (err) {
     console.error(err);
@@ -435,7 +436,7 @@ function prizes_() {
   const ss = book_(), sh = ss.getSheetByName(TAB.PRIZE) || prizeTab_(ss);
   if (sh.getLastRow() < 2) return [];
   const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 4).getDisplayValues();
-  let top = rows.reduce((m, r) => Math.max(m, Number((/^P(\d+)$/.exec(r[0]) || [0, 0])[1])), 0);
+  let top = topPid_(rows.map(r => r[0]));
   const out = [];
   rows.forEach((r, i) => {
     const label = clean_(r[1]); if (!label) return;
@@ -446,6 +447,26 @@ function prizes_() {
   return out;
 }
 const prizeRow_ = p => [p.id, p.label, p.from, p.qty];
+/** Highest prize number used so far, also by removed prizes that already have winners, so an ID is never given twice. */
+function topPid_(ids) { return ids.concat(winRows_().map(w => w.pid)).reduce((m, x) => Math.max(m, Number((/^P(\d+)$/.exec(clean_(x)) || [0, 0])[1])), 0); }
+
+/** The remove button on a prize. Winners already drawn for it stay on the Winners tab. */
+function delPrize_(d) {
+  const s = settings_();
+  if (!host_(d, s)) return { ok: false, denied: true };
+  const id = clean_(d.id);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return { ok: false, busy: true, message: 'The sheet is busy. Please try again.' };
+  try {
+    const sh = book_().getSheetByName(TAB.PRIZE);
+    if (sh && sh.getLastRow() > 1) {
+      const ids = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getDisplayValues().map(r => clean_(r[0]));
+      const i = ids.indexOf(id); if (id && i >= 0) sh.deleteRow(i + 2);
+    }
+    SpreadsheetApp.flush();
+    return { ok: true, prizes: prizes_().map(prizeRow_) };      // already gone counts as done, so a repeat does no harm
+  } finally { lock.releaseLock(); }
+}
 
 /** "Add prize" on the raffle screen. */
 function addPrize_(d) {
@@ -456,7 +477,7 @@ function addPrize_(d) {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return { ok: false, busy: true, message: 'The sheet is busy. Please try again.' };
   try {
-    const list = prizes_(), id = 'P' + (list.reduce((m, p) => Math.max(m, Number((/^P(\d+)$/.exec(p.id) || [0, 0])[1])), 0) + 1);
+    const list = prizes_(), id = 'P' + (topPid_(list.map(p => p.id)) + 1);
     const sh = book_().getSheetByName(TAB.PRIZE);
     sh.getRange(Math.max(2, sh.getLastRow() + 1), 1, 1, 4).setValues([[id, label, from, qty]]);
     SpreadsheetApp.flush();
@@ -564,6 +585,10 @@ function draw_(d) {
     const pool = pool_(s, wins.map(w => w.name));
     const same = wins.filter(w => w.draw === id); // the same request arriving twice must not draw twice
     if (same.length) return { ok: true, again: true, left: pool.length, winners: same.map(w => winner_(w, pic)) };
+    if (d.absent) {                      // "Not here": mark that winner and draw the replacement in one go
+      const a = wins.filter(r => r.result !== ABSENT && norm_(r.name) === norm_(clean_(d.absent))).pop();
+      if (a) { (book_().getSheetByName(TAB.WIN) || winTab_(book_())).getRange(a.row, 8).setValue(ABSENT); a.result = ABSENT; }
+    }
     if (P) {                             // never give out more of a prize than there is
       const left = P.qty - wins.filter(w => w.pid === P.id && w.result !== ABSENT).length;
       if (left < 1) return { ok: false, gone: true, message: 'All ' + P.label + ' prizes have been given out.' };
