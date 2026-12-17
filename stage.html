@@ -514,6 +514,8 @@ const box = window.box = (() => {
   const cv = $('box'), g = cv.getContext('2d'), TAU = Math.PI * 2;
   const COLS = ['#D5273F', '#1F6FD1', '#2AA27A', '#E0A21B', '#E8742F', '#7B4BC4', '#2B2B33', '#0FA3B1', '#C2185B', '#5D8C1E'];
   let W = 0, H = 0, D = 1, B = null, R = 14, SR = 0, balls = [], people = [], mode = 'idle', last = 0, rattle = 0, hover = null;
+  let m0 = 0, tilt = 0, shiftX = 0, lift = 0, blowE = 0, air = [], puffed = 0;
+  const SHAKE = 1.5, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let back = null, front = null, E = { x: 0, y: 0 }, K = { x: 0, y: 0 }, U = { x: 0, y: 0 };
   const IMG = new Map();
   const GLOW = (() => { const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d'), r = x.createRadialGradient(48, 48, 0, 48, 48, 48); r.addColorStop(0, 'rgba(255,233,168,1)'); r.addColorStop(.45, 'rgba(243,185,63,.55)'); r.addColorStop(1, 'rgba(243,185,63,0)'); x.fillStyle = r; x.fillRect(0, 0, 96, 96); return c; })();
@@ -647,9 +649,37 @@ const box = window.box = (() => {
     a.x -= nx * o / 2; a.y -= ny * o / 2; b.x += nx * o / 2; b.y += ny * o / 2;
     const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (rv < 0) { const j = -rv * .95; a.vx -= j * nx; a.vy -= j * ny; b.vx += j * nx; b.vy += j * ny; }
   }
+  /* ---- mixing: first the box is shaken, then air jets and swirling currents tumble every ball around ---- */
+  function jets(t){                      // three air nozzles in the floor that wander and puff
+    const out = [];
+    for (let k = 0; k < 3; k++) {
+      const u = .5 + .4 * Math.sin(t * (.75 + .28 * k) + 2.1 * k), p = Math.sin(t * (2.6 + .5 * k) + 1.7 * k);
+      out.push({ x: B.x + B.w * u, s: p > 0 ? Math.pow(p, .6) : 0 });
+    }
+    return out;
+  }
+  function flow(x, y, t){                // swirling cells that keep changing size and direction, so balls cross the whole box
+    const P = Math.PI, u = (x - B.x) / B.w, v = (y - B.y) / B.h, V = B.h * 2.4, q = B.h / B.w;
+    const a1 = Math.sin(1.2 * t + .3), a2 = .85 * Math.cos(1.75 * t + 1.1), a3 = .7 * Math.sin(2.3 * t + 2.2), a5 = .45 * Math.cos(3.1 * t + .7);
+    const s1 = Math.sin(P * u), c1 = Math.cos(P * u), s2 = Math.sin(2 * P * u), c2 = Math.cos(2 * P * u), s3 = Math.sin(3 * P * u), c3 = Math.cos(3 * P * u), s5 = Math.sin(5 * P * u), c5 = Math.cos(5 * P * u);
+    const sv = Math.sin(P * v), cv1 = Math.cos(P * v), sv2 = Math.sin(2 * P * v), cv2 = Math.cos(2 * P * v);
+    return [V * (a1 * s1 * cv1 + a2 * s2 * cv1 + a3 * s3 * cv1 + 2 * a5 * s5 * cv2),
+           -V * q * (a1 * c1 * sv + 2 * a2 * c2 * sv + 3 * a3 * c3 * sv + 5 * a5 * c5 * sv2)];
+  }
   function physics(dt, now){
-    const mix = mode === 'mix', slow = mode === 'slow';
-    const tgt = mix ? Math.max(420, B.h * 1.7) : slow ? Math.max(110, B.h * .3) : Math.max(26, R * 2.6), sig = tgt * (mix ? 7 : 3.2);
+    const mix = mode === 'mix', slow = mode === 'slow', t = (now - m0) / 1000;
+    const shake = mix && t < SHAKE ? Math.min(1, t / .2) : 0, blow = mix ? Math.min(1, Math.max(0, (t - SHAKE + .3) / .45)) : 0;
+    const w = TAU * 1.15, G = B.h * (shake > 0 ? 3.4 : 1.05);
+    // where the box is pointing (drawn the same way), and the push the balls feel from being shaken
+    const tiltT = still ? 0 : shake * .05 * Math.sin(w * t) + blow * .012 * Math.sin(17 * t);
+    tilt += (tiltT - tilt) * Math.min(1, dt * 12); shiftX += ((still ? 0 : shake * 9 * Math.sin(w * t)) - shiftX) * Math.min(1, dt * 12);
+    lift += ((still ? 0 : shake * 7 * Math.abs(Math.sin(w * t)) + blow * 2 * Math.sin(23 * t)) - lift) * Math.min(1, dt * 12);
+    blowE += ((mix ? blow : 0) - blowE) * Math.min(1, dt * (mix ? 6 : 4));
+    const gx = mix ? G * Math.sin(tilt) + shake * G * .9 * Math.sin(w * t) : 0;
+    const gy = mix ? G * Math.cos(tilt) * (1 + .85 * shake * Math.sin(2 * w * t)) : 0;
+    const J = mix ? jets(t) : null, jw = B.w * .11, vmax = B.h * 3.6;
+    if (mix && !puffed && t >= SHAKE - .25) { puffed = 1; for (const b of balls) if (b.st === 'in') { b.vy -= rnd(1.2, 2.8) * B.h * (.4 + .6 * (b.y - B.y) / B.h); b.vx += rnd(-1, 1) * B.h * .9; } }
+    const tgt = slow ? Math.max(110, B.h * .3) : Math.max(26, R * 2.6), sig = tgt * 3.2;
     const nb = balls.length;
     for (let i = nb - 1; i >= 0; i--) {
       const b = balls[i];
@@ -657,17 +687,34 @@ const box = window.box = (() => {
       const want = b.st === 'leave' || now < b.born ? 0 : 1;
       b.s += (want - b.s) * Math.min(1, dt * 7);
       if (b.st === 'leave' && b.s < .04) { balls.splice(i, 1); continue; }
-      b.vx += (Math.random() - .5) * 2 * sig * dt; b.vy += (Math.random() - .5) * 2 * sig * dt;
-      const sp = Math.hypot(b.vx, b.vy) || 1, k = 1 + (tgt / sp - 1) * Math.min(1, dt * (mix ? 3 : 1.4)); b.vx *= k; b.vy *= k;
+      if (mix) {
+        b.vx += gx * dt; b.vy += gy * dt;
+        if (blow > 0) {
+          const f = flow(b.x, b.y, t), dr = 3.4 * blow * dt; b.vx += (f[0] - b.vx) * dr; b.vy += (f[1] - b.vy) * dr;
+          const deep = .3 + .7 * Math.max(0, Math.min(1, (b.y - B.y) / B.h));
+          for (const j of J) { const d = b.x - j.x, a = Math.abs(d); if (a < jw && j.s > 0) { const k = (1 - a / jw) * j.s * blow * deep; b.vy -= B.h * 7.5 * k * dt; b.vx += Math.sign(d || 1) * B.h * 1.6 * k * dt; } }
+        }
+        b.vx += (Math.random() - .5) * B.h * 5 * dt; b.vy += (Math.random() - .5) * B.h * 5 * dt;
+        const sp = Math.hypot(b.vx, b.vy); if (sp > vmax) { b.vx *= vmax / sp; b.vy *= vmax / sp; }
+      } else {
+        b.vx += (Math.random() - .5) * 2 * sig * dt; b.vy += (Math.random() - .5) * 2 * sig * dt;
+        const sp = Math.hypot(b.vx, b.vy) || 1, k = 1 + (tgt / sp - 1) * Math.min(1, dt * (slow ? 3.2 : 1.4)); b.vx *= k; b.vy *= k;
+      }
       b.x += b.vx * dt; b.y += b.vy * dt;
     }
-    const n = balls.length, cs = 2 * R + 1, cols = Math.ceil(W / cs) + 3, grid = new Map(), key = (x, y) => (Math.floor(x / cs) + 1) + (Math.floor(y / cs) + 1) * cols;
-    for (let i = 0; i < n; i++) { const k = key(balls[i].x, balls[i].y); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(i); }
-    for (let i = 0; i < n; i++) {
-      const a = balls[i], gx = Math.floor(a.x / cs) + 1, gy = Math.floor(a.y / cs) + 1;
-      for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) { const cell = grid.get(gx + ox + (gy + oy) * cols); if (cell) for (const j of cell) if (j > i) collide(a, balls[j]); }
+    const n = balls.length, cs = 2 * R + 1, cols = Math.ceil(W / cs) + 3, key = (x, y) => (Math.floor(x / cs) + 1) + (Math.floor(y / cs) + 1) * cols;
+    for (let pass = mix ? 2 : 1; pass > 0; pass--) {
+      const grid = new Map();
+      for (let i = 0; i < n; i++) { const k = key(balls[i].x, balls[i].y); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(i); }
+      for (let i = 0; i < n; i++) {
+        const a = balls[i], gx2 = Math.floor(a.x / cs) + 1, gy2 = Math.floor(a.y / cs) + 1;
+        for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) { const cell = grid.get(gx2 + ox + (gy2 + oy) * cols); if (cell) for (const j of cell) if (j > i) collide(a, balls[j]); }
+      }
+      for (const b of balls) if (b.st !== 'win') wall(b, R * b.s);
     }
-    for (const b of balls) if (b.st !== 'win') wall(b, R * b.s);
+    // rising air from the nozzles
+    if (J) for (const j of J) if (j.s * blow > .15 && Math.random() < j.s * blow * dt * 40) air.push({ x: j.x + rnd(-1, 1) * jw * .6, y: B.y + B.h - 4, vy: -rnd(1.6, 2.6) * B.h, life: 0, T: rnd(.35, .6), r: rnd(1.2, 2.6) });
+    for (let i = air.length - 1; i >= 0; i--) { const a = air[i]; a.life += dt; a.y += a.vy * dt; if (a.life > a.T || a.y < B.y + 4) air.splice(i, 1); }
   }
   function path(b, now){                 // the drawn ball glides to the top, then rises out through the bow
     const t = (now - b.t0) / 1000;
@@ -685,12 +732,32 @@ const box = window.box = (() => {
     if (!B || !W || document.hidden) return;
     try {
       R += ((SR || R) - R) * Math.min(1, dt * 2.5);
-      const steps = mode === 'mix' ? 3 : 1; for (let k = 0; k < steps; k++) physics(dt / steps, now);
-      if (mode === 'mix' && now > rattle) { rattle = now + rnd(45, 115); sfx.clack(); }
-      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(back, 0, 0);
+      const steps = mode === 'mix' ? 4 : 1; for (let k = 0; k < steps; k++) physics(dt / steps, now);
+      if (mode === 'mix' && now > rattle) { rattle = now + rnd(35, 95); sfx.clack(); }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      const cx = B.x + B.w / 2, cy = B.y + B.h / 2, moved = Math.abs(tilt) > 1e-4 || Math.abs(shiftX) > .05 || Math.abs(lift) > .05;
       g.setTransform(D, 0, 0, D, 0, 0);
+      if (moved) { g.translate(cx + shiftX, cy - lift); g.rotate(tilt); g.translate(-cx, -cy); }
+      g.drawImage(back, 0, 0, W, H);
+      if (blowE > .02) {                 // air nozzles glowing in the floor of the box
+        g.save(); rr(g, B.x, B.y, B.w, B.h, B.rad); g.clip();
+        const J = jets((now - m0) / 1000);
+        for (const j of J) { const a = j.s * blowE; if (a < .03) continue; g.globalAlpha = .5 * a; g.drawImage(GLOW, j.x - B.w * .08, B.y + B.h - B.h * .32, B.w * .16, B.h * .64); }
+        g.globalAlpha = 1; g.fillStyle = 'rgba(255,248,225,.75)';
+        for (const p of air) { g.globalAlpha = Math.max(0, 1 - p.life / p.T) * .8 * blowE; g.beginPath(); g.ellipse(p.x, p.y, p.r, p.r * 3.2, 0, 0, TAU); g.fill(); }
+        g.globalAlpha = 1; g.restore();
+      }
+      if (mode !== 'idle') {             // motion streaks behind fast balls
+        g.lineCap = 'round';
+        for (const b of balls) {
+          if (b.st !== 'in') continue; const sp = Math.hypot(b.vx, b.vy); if (sp < 240) continue;
+          const r = R * b.s, len = Math.min(sp * .06, r * 3), ux = b.vx / sp, uy = b.vy / sp;
+          g.strokeStyle = 'rgba(255,246,214,' + (.26 * Math.min(1, (sp - 240) / 700)).toFixed(3) + ')'; g.lineWidth = r * 1.6;
+          g.beginPath(); g.moveTo(b.x - ux * len, b.y - uy * len); g.lineTo(b.x, b.y); g.stroke();
+        }
+      }
       for (const b of balls) if (b.st !== 'win') ball(b, R * b.s);
-      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(front, 0, 0); g.setTransform(D, 0, 0, D, 0, 0);
+      g.drawImage(front, 0, 0, W, H);
       for (const b of balls) if (b.st === 'win') {
         const r = R * b.s, gr = r * (2.3 + .25 * Math.sin(now / 120)); g.globalAlpha = .95; g.drawImage(GLOW, b.x - gr, b.y - gr, gr * 2, gr * 2); g.globalAlpha = 1;
         ball(b, r); g.lineWidth = Math.max(2, r * .12); g.strokeStyle = '#F3B93F'; g.beginPath(); g.arc(b.x, b.y, r + g.lineWidth / 2, 0, TAU); g.stroke();
@@ -717,7 +784,8 @@ const box = window.box = (() => {
     size, setPeople,
     people(){ return people; },
     repaint(){ balls.forEach(b => { if (!b.ok && srcOf(b.name)) b.spr = null; }); },
-    mix(){ mode = 'mix'; }, slow(){ mode = 'slow'; }, calm(){ mode = 'idle'; },
+    mix(){ if (mode !== 'mix') { m0 = performance.now(); air = []; puffed = 0; balls.forEach(b => { if (b.st === 'in') { b.vx += rnd(-1, 1) * B.h * .6; b.vy -= rnd(.2, 1) * B.h * .9; } }); } mode = 'mix'; },
+    slow(){ mode = 'slow'; }, calm(){ mode = 'idle'; },
     /** Take the drawn names out of the box one after another. Resolves with where each one left the box on screen. */
     extract(names, onPass){
       return new Promise(done => {
@@ -733,6 +801,7 @@ const box = window.box = (() => {
         go(0);
       });
     },
+    stats(){ const a = balls.filter(b => b.st === 'in'); if (!B || !a.length) return null; return { n: a.length, top: a.filter(b => b.y < B.y + B.h / 2).length / a.length, left: a.filter(b => b.x < B.x + B.w / 2).length / a.length, speed: a.reduce((s, b) => s + Math.hypot(b.vx, b.vy), 0) / a.length / B.h, xy: a.map(b => [(b.x - B.x) / B.w, (b.y - B.y) / B.h]) }; },
     drop(name){ const i = balls.findIndex(b => b.name === name && b.st === 'win'); if (i >= 0) balls.splice(i, 1); target(); }
   };
 })();
@@ -865,8 +934,8 @@ async function draw(again){            // again: { prize, card } when someone wa
   const big = loadBig(ws.map(w => w.name));
   if (card) { await rollCard(card, ws[0], 1); }
   else {
-    await sleep(Math.max(0, 2800 - (performance.now() - t0)));          // let everyone see a good mix first
-    box.slow(); $('now').textContent = ''; await sleep(650);
+    await sleep(Math.max(0, 4300 - (performance.now() - t0)));          // shake, then blow: let everyone see a good mix first
+    box.slow(); $('now').textContent = ''; await sleep(800);
     const out = await box.extract(ws.map(w => w.name), pos => { sfx.whoosh(); fx.pop(pos.x, pos.y); });
     box.calm();
     if (ws.length === 1) { await Promise.race([big, sleep(500)]); await flyToSpot(ws[0], out[0]); }
