@@ -133,6 +133,7 @@ function settingsTab_(ss) {
     ['BOE masterlist ID', '', 'The Google Sheet that holds the BOE employee Directory.'],
     ['Raffle key', random_(12), 'Keep private. It unlocks the raffle screen.'],
     ['Raffle link', '', 'Open this on the projector laptop when it is time to draw.'],
+    ['Reset password', '1', 'Needed for the Reset button on the raffle screen. It clears every winner.'],
     ['Raffle pool', 'CHECKED IN', 'CHECKED IN: only people who checked in can win. GUEST LIST: everyone on the Guest List can win, even without checking in.']
   ];
   const have = settings_(true);
@@ -249,6 +250,7 @@ function doPost(e) {
     if (d.action === 'raffle') return json_(raffle_(d));
     if (d.action === 'draw') return json_(draw_(d));
     if (d.action === 'absent') return json_(absent_(d));
+    if (d.action === 'reset') return json_(reset_(d));
     return json_({ ok: false, message: 'Unknown request.' });
   } catch (err) {
     console.error(err);
@@ -506,6 +508,22 @@ function draw_(d) {
     const saved = picks.map(p => { sh.appendRow([++no, now, "'" + time, p.name, p.office, p.group, prize, WON, p.no || '', id]); return [no, p.name, p.office, p.group, prize, time, p.pic, p.no || '']; });
     SpreadsheetApp.flush();
     return { ok: true, left: pool.length - picks.length, winners: saved };
+  } finally { lock.releaseLock(); }
+}
+
+/** The Reset button: clears every winner after the reset password from Settings is given. */
+function reset_(d) {
+  const s = settings_(true);
+  if (!host_(d, s)) return { ok: false, denied: true };
+  if (String(d.pass || '') !== String(s['Reset password'] || '1')) return { ok: false, wrong: true };
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return { ok: false, busy: true, message: 'The sheet is busy. Please try again.' };
+  try {
+    const sh = book_().getSheetByName(TAB.WIN);
+    const n = sh ? sh.getLastRow() - 1 : 0;
+    if (n > 0) sh.getRange(2, 1, n, WIN_HEAD.length).clearContent();
+    SpreadsheetApp.flush();
+    return { ok: true, cleared: Math.max(0, n) };
   } finally { lock.releaseLock(); }
 }
 
